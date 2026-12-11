@@ -1,8 +1,9 @@
 import NTNDemo from "./NTNDemo";
 import Roadmap from "./Roadmap";
 import MakerProjects, { MakerProjectDetail, type MakerProjectId } from "./MakerProjects";
-import { IterationCard, NinjaCard, ModalWeekend, ModalNinja, ShotStrip, Verdict, vibeText } from "./VibeExtra";
-import { useEffect, useState } from "react";
+import { AIGCDogProjectCard, AIGCDogProjectDetail } from "./AIGCDogs";
+import { IterationCard, NinjaCard, ModalWeekend, ModalNinja, ShotStrip, Verdict, WorkflowRows, WorkflowSectionLabel, WorkflowReflection, vibeText } from "./VibeExtra";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import {
   Sparkles, Heart, Brain, Car, User, Languages, ArrowLeft, ArrowRight,
@@ -1068,31 +1069,15 @@ function ModalVibe1({ lang }: { lang: Language }) {
           
           <a href="london-tour.html" download="london-tour.html" className="text-[11px] text-ink/40 underline mt-1 block">{lang === "zh" ? "无法访问？下载离线版本" : "Can't access? Download offline version"}</a>
         </div>
-        <div className="flex items-center gap-3 my-4">
-          <span className="text-[10px] font-black uppercase tracking-widest text-ink/30 whitespace-nowrap">AI PM 工作流分析</span>
-          <div className="h-px flex-1 bg-ink/10" />
-        </div>
-        <div className="border border-ink/10 rounded-xl overflow-hidden">
-          {([
+        <WorkflowSectionLabel spacing="my-4">AI PM 工作流分析</WorkflowSectionLabel>
+        <WorkflowRows ring="#E91E8C" fill="#FFF0F7" ink="#C2185B" rows={[
             { n:"01", title: lang==="zh" ? "定义需求与痛点" : "Define the Problem", desc: lang==="zh" ? "朋友对伦敦景点没有概念，无从表达偏好；我熟悉景点，却不了解她的需求——双向信息不对称。用「选择题」代替「填空题」，将开放式需求转化为结构化问卷。" : "My friend had no knowledge of London attractions; I knew the sights but not her needs. Replacing open questions with structured choices made recommendation logic executable.", tags: ["双向信息不对称", "选择题 vs 填空题"] },
             { n:"02", title: lang==="zh" ? "自然语言指令" : "Natural Language Prompting", desc: lang==="zh" ? "用中文描述 UI 结构、问卷流程与行程卡片逻辑，Claude 生成完整 HTML+JS。" : "Described UI structure and flow in plain language. Claude generated the full HTML+JS.", tags: ["Claude.ai Artifact", "HTML / JS"] },
             { n:"03", title: lang==="zh" ? "实时预览 → 反馈迭代" : "Preview and Iterate", desc: lang==="zh" ? "对话框内直接看效果，用语言描述问题而非修改代码。多轮迭代覆盖行程数据、粉色视觉风格、问卷交互逻辑。" : "Previewed results in chat and described issues in words. Multiple rounds covered itinerary data, visual style and questionnaire logic.", tags: ["多轮迭代"] },
             { n:"04", title: lang==="zh" ? "部署 & 分享" : "Deploy and Share", desc: lang==="zh" ? "导出代码 → GitHub → Vercel → 可分享链接。从想法到上线仅 2 小时。" : "Exported code to GitHub to Vercel to a shareable link. From idea to launch in roughly 2 hours.", tags: ["Vercel"] },
-          ] as {n:string;title:string;desc:string;tags:string[]}[]).map((row, i) => (
-            <div key={i} className="flex gap-3 p-3.5 border-b border-ink/[0.07] bg-white last:border-b-0">
-              <div className="w-5 h-5 rounded-full border-[1.5px] border-[#E91E8C] bg-[#FFF0F7] flex items-center justify-center text-[10px] font-bold text-[#C2185B] flex-shrink-0 mt-0.5">{row.n}</div>
-              <div>
-                <p className="text-[13px] font-bold text-ink mb-1">{row.title}</p>
-                <p className="text-[11px] text-ink/55 leading-relaxed">{row.desc}</p>
-                <div className="flex gap-1.5 mt-1.5 flex-wrap">{row.tags.map(tag => <span key={tag} className="text-[9px] px-1.5 py-0.5 rounded bg-ink/5 text-ink/50">{tag}</span>)}</div>
-              </div>
-            </div>
-          ))}
-        </div>
-        <div className="mt-4 p-4 border-l-[3px] border-[#E91E8C] bg-[#FFF0F7] rounded-r-xl">
-          <span className="text-[9px] font-black uppercase tracking-widest text-ink/30 block mb-2">PM 反思</span>
-          <p className="text-xs text-ink/65 leading-relaxed italic">{lang === "zh" ? "我在这个过程中的角色是：需求定义者与产品测试者——识别真实痛点，将其转化为可执行的设计决策，并在迭代中持续验证产品是否解决了最初的问题。" : "My role was: problem definer and product tester — identifying real pain points, translating them into actionable design decisions, and validating whether the product solved the original problem."}</p>
-        </div>
+        ]} />
+        <WorkflowReflection title="PM 反思" ring="#E91E8C" fill="#FFF0F7"
+          text={lang === "zh" ? "我在这个过程中的角色是：需求定义者与产品测试者——识别真实痛点，将其转化为可执行的设计决策，并在迭代中持续验证产品是否解决了最初的问题。" : "My role was: problem definer and product tester — identifying real pain points, translating them into actionable design decisions, and validating whether the product solved the original problem."} />
       </div>
     </div>
   );
@@ -1161,11 +1146,38 @@ export default function App() {
   const [showVibe2, setShowVibe2] = useState(false);
   const [showWeekend, setShowWeekend] = useState(false);
   const [showNinja, setShowNinja] = useState(false);
+  const [showAigcDogs, setShowAigcDogs] = useState(false);
+  const aigcOpener = useRef<HTMLButtonElement | null>(null);
   const t = translations[lang];
 
   const makerProjectId = typeof selectedProject === "number" ? null : selectedProject;
   const makerDetailOpen = makerProjectId !== null;
-  const detailOpen = selectedProject !== null || showVibe1 || showVibe2;
+  const detailOpen = selectedProject !== null || showVibe1 || showVibe2 || showAigcDogs;
+  useEffect(() => {
+    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+  }, [lang]);
+
+  useEffect(() => {
+    if (!showAigcDogs) return;
+    document.querySelector<HTMLElement>("#aigc-project-dialog button")?.focus({ preventScroll: true });
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !document.fullscreenElement) setShowAigcDogs(false);
+    };
+    document.addEventListener("keydown", onEscape);
+    return () => document.removeEventListener("keydown", onEscape);
+  }, [showAigcDogs]);
+
+  const openAigc = (trigger: HTMLButtonElement) => {
+    aigcOpener.current = trigger;
+    setShowAigcDogs(true);
+  };
+
+  const restoreAigcFocus = () => {
+    if (showAigcDogs) return;
+    aigcOpener.current?.focus({ preventScroll: true });
+    aigcOpener.current = null;
+  };
+
   useEffect(() => {
     if (!detailOpen) return;
     const previousOverflow = document.body.style.overflow;
@@ -1204,6 +1216,7 @@ export default function App() {
     <div className={`min-h-screen relative selection:bg-terracotta/20 ${lang === "zh" ? "lang-zh" : ""}`}>
       <div className="texture-overlay" />
 
+      <div inert={showAigcDogs || undefined}>
       <nav className="fixed top-0 left-0 right-0 z-50 px-6 py-4">
         <div className="max-w-6xl mx-auto flex items-center justify-between bg-paper/80 backdrop-blur-sm border-b border-ink/10 pb-4">
           <div className="flex items-center gap-3">
@@ -1213,6 +1226,9 @@ export default function App() {
           <div className="flex items-center gap-3 md:gap-5">
             <a href="#maker" className="rounded text-sm font-bold text-terracotta hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-terracotta">
               {lang === "zh" ? "创客作品" : "Maker Works"}
+            </a>
+            <a href="#aigc-dogs" className="hidden rounded text-sm font-bold text-[#604A7B] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#604A7B] sm:inline">
+              {lang === "zh" ? "AIGC 动画短片" : "AIGC Animated Short"}
             </a>
             <button onClick={() => setLang(l => l === "zh" ? "en" : "zh")} className="flex items-center gap-2 px-4 py-2 rounded-full border border-ink hover:bg-ink hover:text-paper transition-all font-medium text-xs md:text-sm">
               <Languages className="w-4 h-4" />
@@ -1296,12 +1312,13 @@ export default function App() {
                 ))}
               </div>
             </div>
-            <Roadmap lang={lang} onJump={(j) => {
+            <Roadmap lang={lang} onJump={(j, trigger) => {
               if (j === "london") setShowVibe1(true);
               else if (j === "weekend") setShowWeekend(true);
               else if (j === "monopoly") setShowVibe2(true);
               else if (j === "ninja") setShowNinja(true);
               else if (j === "ntn") setSelectedProject(1);
+              else if (j === "aigc-dogs") openAigc(trigger);
               else if (j === "maker") {
                 document.getElementById("maker-title")?.focus({ preventScroll: true });
                 document.getElementById("maker")?.scrollIntoView();
@@ -1368,6 +1385,8 @@ export default function App() {
           </div>
         </div>
       </section>
+
+      <AIGCDogProjectCard lang={lang} onOpen={openAigc} />
 
       <MakerProjects lang={lang} onSelect={setSelectedProject} />
 
@@ -1447,7 +1466,25 @@ export default function App() {
           <p>WITH FIGMA, GOOGLE AI STUDIO & CLAUDE</p>
         </div>
       </footer>
+      </div>
 
+      <AnimatePresence onExitComplete={restoreAigcFocus}>
+        {showAigcDogs && (
+          <motion.div id="aigc-project-dialog" role="dialog" aria-modal="true" aria-labelledby="aigc-detail-title" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[100] overflow-y-auto bg-paper">
+            <motion.div initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 24 }} className="relative min-h-screen w-full bg-paper">
+              <div className="fixed right-5 top-5 z-[120] flex items-center gap-2 md:right-8 md:top-7">
+                <button aria-label={lang === "zh" ? "返回作品集" : "Back to portfolio"} onClick={() => setShowAigcDogs(false)} className="inline-flex h-10 w-10 items-center justify-center rounded-full border-2 border-ink bg-paper shadow-[2px_2px_0_rgba(45,45,45,1)] hover:bg-ink hover:text-paper">
+                  <ArrowLeft aria-hidden="true" className="h-5 w-5" />
+                </button>
+                <button onClick={() => setLang(value => value === "zh" ? "en" : "zh")} className="inline-flex h-10 items-center gap-2 rounded-full border-2 border-ink bg-paper px-3 text-sm font-bold shadow-[2px_2px_0_rgba(45,45,45,1)] hover:bg-ink hover:text-paper">
+                  <Languages aria-hidden="true" className="h-4 w-4" /> {lang === "zh" ? "English" : "中文"}
+                </button>
+              </div>
+              <AIGCDogProjectDetail lang={lang} />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
       <AnimatePresence>
         {selectedProject && (
           <motion.div id={makerDetailOpen ? "maker-project-dialog" : undefined} role={makerDetailOpen ? "dialog" : undefined} aria-modal={makerDetailOpen || undefined} aria-labelledby={makerDetailOpen ? "maker-detail-title" : undefined} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[100] bg-paper overflow-y-auto">

@@ -186,7 +186,7 @@ function Rows({ rows, ring, fill, ink }: { rows: Row[]; ring: string; fill: stri
           <div>
             <p className="text-[13px] font-bold text-ink mb-1">{row.title}</p>
             <p className="text-[11px] text-ink/55 leading-relaxed">{row.desc}</p>
-            <div className="flex gap-1.5 mt-1.5 flex-wrap">{row.tags.map(tag => <span key={tag} className="text-[9px] px-1.5 py-0.5 rounded bg-ink/5 text-ink/50">{tag}</span>)}</div>
+            {row.tags.length > 0 && <div className="flex gap-1.5 mt-1.5 flex-wrap">{row.tags.map(tag => <span key={tag} className="text-[9px] px-1.5 py-0.5 rounded bg-ink/5 text-ink/50">{tag}</span>)}</div>}
           </div>
         </div>
       ))}
@@ -194,11 +194,22 @@ function Rows({ rows, ring, fill, ink }: { rows: Row[]; ring: string; fill: stri
   );
 }
 
-function SectionLabel({ children }: { children: string }) {
+function SectionLabel({ children, id, spacing = "my-5" }: { children: string; id?: string; spacing?: string }) {
   return (
-    <div className="flex items-center gap-3 my-5">
-      <span className="text-[10px] font-black uppercase tracking-widest text-ink/30 whitespace-nowrap">{children}</span>
-      <div className="h-px flex-1 bg-ink/10" />
+    <div className={`flex items-center gap-3 ${spacing}`}>
+      <span id={id} className="text-[10px] font-black uppercase tracking-widest text-ink/30 whitespace-nowrap">{children}</span>
+      <div aria-hidden="true" className="h-px flex-1 bg-ink/10" />
+    </div>
+  );
+}
+
+export { Rows as WorkflowRows, SectionLabel as WorkflowSectionLabel };
+
+export function WorkflowReflection({ title, text, ring, fill }: { title: string; text: string; ring: string; fill: string }) {
+  return (
+    <div className="mt-4 rounded-r-xl border-l-[3px] p-4" style={{ borderColor: ring, background: fill }}>
+      <span className="text-[9px] font-black uppercase tracking-widest text-ink/30 block mb-2">{title}</span>
+      <p className="text-xs text-ink/65 leading-relaxed italic">{text}</p>
     </div>
   );
 }

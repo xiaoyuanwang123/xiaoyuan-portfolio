@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { motion } from "motion/react";
 
 type Language = "zh" | "en";
-type Jump = "london" | "weekend" | "monopoly" | "ninja" | "ntn" | "maker";
+type Jump = "london" | "weekend" | "monopoly" | "ninja" | "ntn" | "maker" | "aigc-dogs";
 
 // 非线性时间刻度：早年压缩，2025 年以后展开
 const ANCHORS: [number, number][] = [
@@ -43,11 +43,12 @@ const ITEMS: Item[] = [
   { track: 3, start: ym(2026, 5.3), lane: 1, title: { zh: "大富翁", en: "Monopoly" }, sub: "2026.05", jump: "monopoly" },
   { track: 3, start: ym(2026, 5.6), lane: 2, title: { zh: "面试忍者", en: "Interview Ninja" }, sub: "2026.05", jump: "ninja" },
   { track: 3, start: ym(2026, 10), lane: 0, title: { zh: "周末指南 V2", en: "Weekend V2" }, sub: "2026.10", jump: "weekend" },
+  { track: 3, start: ym(2026, 12), lane: 1, title: { zh: "线条小狗的旅程", en: "The Journey of Two Little Dogs" }, sub: "2026.12", jump: "aigc-dogs" },
 ];
 
-const TICKS: [number, string][] = [[ym(2017, 9), "2017"], [2022.5, "2022"], [2025.0, "2025"], [2026.0, "2026"], [ym(2026, 6), "2026.06"]];
+const TICKS: [number, string][] = [[ym(2017, 9), "2017"], [2022.5, "2022"], [2025.0, "2025"], [2026.0, "2026"], [ym(2026, 6), "2026.06"], [ym(2026, 12), "2026.12"]];
 
-export default function Roadmap({ lang, onJump }: { lang: Language; onJump: (j: Jump) => void }) {
+export default function Roadmap({ lang, onJump }: { lang: Language; onJump: (j: Jump, trigger: HTMLButtonElement) => void }) {
   const s = L[lang];
   const ROW = 70, WROW = 116;
   const scroller = useRef<HTMLDivElement>(null);
@@ -82,7 +83,7 @@ export default function Roadmap({ lang, onJump }: { lang: Language; onJump: (j: 
               {TICKS.map(([t, label], i) => (
                 <span key={label} className={`absolute top-1 text-[10px] font-mono text-ink/35 whitespace-nowrap ${i === 0 ? "" : "-translate-x-1/2"}`} style={{ left: `${pos(t)}%` }}>{label}</span>
               ))}
-              <span className="absolute top-1 text-[10px] text-ink/35 whitespace-nowrap" style={{ left: `${pos(NOW) + 3}%` }}>{s.next}</span>
+              <span className="absolute right-0 top-1 whitespace-nowrap text-[10px] text-ink/35">{s.next}</span>
             </div>
             <div className="absolute left-0 right-6 top-8 bottom-0 pointer-events-none">
               {TICKS.map(([t, label]) => (
@@ -102,13 +103,24 @@ export default function Roadmap({ lang, onJump }: { lang: Language; onJump: (j: 
                   const left = pos(it.start);
                   const clickable = !!it.jump;
                   if (it.end === undefined) {
+                    const isAnimation = it.jump === "aigc-dogs";
                     return (
-                      <button key={k} type="button" onClick={() => it.jump && onJump(it.jump)}
-                        className="group absolute flex items-center gap-1.5 whitespace-nowrap text-left"
+                      <button key={k} type="button" onClick={event => it.jump && onJump(it.jump, event.currentTarget)}
+                        aria-haspopup={isAnimation ? "dialog" : undefined}
+                        className={`group absolute flex gap-1.5 text-left ${isAnimation ? "right-0 items-start" : "items-center whitespace-nowrap"}`}
                         style={{ left: `${left}%`, top: 8 + (it.lane ?? 0) * 26, transform: "translateX(-4px)" }}>
-                        <span className="w-[7px] h-[7px] rounded-full bg-ink/45 group-hover:bg-ink" />
-                        <span className="text-[11px] font-semibold text-ink/70 group-hover:text-ink group-hover:underline underline-offset-2">{it.title[lang]}</span>
-                        <span className="text-[9px] font-mono text-ink/30">{it.sub}</span>
+                        <span className={`h-[7px] w-[7px] shrink-0 rounded-full bg-ink/45 group-hover:bg-ink ${isAnimation ? "mt-1" : ""}`} />
+                        {isAnimation ? (
+                          <span className="min-w-0">
+                            <span className="block text-[11px] font-semibold leading-tight text-ink/70 underline-offset-2 group-hover:text-ink group-hover:underline">{it.title[lang]}</span>
+                            <span className="mt-0.5 block whitespace-nowrap font-mono text-[9px] text-ink/50">{lang === "zh" ? "AIGC 动画" : "AIGC"} · {it.sub}</span>
+                          </span>
+                        ) : (
+                          <>
+                            <span className="text-[11px] font-semibold text-ink/70 group-hover:text-ink group-hover:underline underline-offset-2">{it.title[lang]}</span>
+                            <span className="text-[9px] font-mono text-ink/30">{it.sub}</span>
+                          </>
+                        )}
                       </button>
                     );
                   }
@@ -126,7 +138,7 @@ export default function Roadmap({ lang, onJump }: { lang: Language; onJump: (j: 
                   );
                   const style = { left: `${left}%`, width: `${width}%`, minWidth: it.minW };
                   return clickable ? (
-                    <button key={k} type="button" onClick={() => onJump(it.jump!)} className="group absolute top-3 text-left cursor-pointer" style={style}>{inner}</button>
+                    <button key={k} type="button" onClick={event => onJump(it.jump!, event.currentTarget)} className="group absolute top-3 text-left cursor-pointer" style={style}>{inner}</button>
                   ) : (
                     <div key={k} className="group absolute top-3 text-left" style={style}>{inner}</div>
                   );
