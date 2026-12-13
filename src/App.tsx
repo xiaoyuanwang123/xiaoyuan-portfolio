@@ -1,4 +1,5 @@
 import NTNDemo from "./NTNDemo";
+import { NTNArchitecture, NTNProblemCard, NTNResearch, NTNTriggerConditions } from "./NTNCaseStudyNotes";
 import Roadmap from "./Roadmap";
 import MakerProjects, { MakerProjectDetail, type MakerProjectId } from "./MakerProjects";
 import { AIGCDogProjectCard, AIGCDogProjectDetail } from "./AIGCDogs";
@@ -8,7 +9,7 @@ import { motion, AnimatePresence } from "motion/react";
 import {
   Sparkles, Heart, Brain, Car, User, Languages, ArrowLeft, ArrowRight,
   BookOpen, Target, Lightbulb, Plus, Flower2, Zap, Download,
-  ExternalLink, Play, GitBranch, CheckCircle2
+  ExternalLink, Play, GitBranch
 } from "lucide-react";
 
 type Language = "zh" | "en";
@@ -269,10 +270,10 @@ const p4Content = {
   }
 };
 
-function SH({ i, label }: { i: number; label: string }) {
+function SH({ i, label, prominent = false, featured = false }: { i: number; label: string; prominent?: boolean; featured?: boolean }) {
   return (
-    <div className="flex items-center gap-4 mb-10">
-      <h5 className="text-[9px] font-black uppercase tracking-[0.3em] text-ink/30 whitespace-nowrap">
+    <div className={`flex items-center gap-4 ${prominent ? "mb-5 md:mb-6" : "mb-10"}`}>
+      <h5 className={featured ? "font-serif text-2xl font-black leading-snug text-rose-900 md:text-4xl" : prominent ? "text-lg font-serif font-black leading-snug text-ink md:text-2xl" : "text-[9px] font-black uppercase tracking-[0.3em] text-ink/30 whitespace-nowrap"}>
         {String(i).padStart(2, "0")} / {label}
       </h5>
       <div className="h-px flex-1 bg-ink/10" />
@@ -483,6 +484,8 @@ function Modal1Legacy({ lang }: { lang: Language }) {
   );
 }
 
+const ntnResponseSubheading = "font-serif text-lg font-black leading-snug text-rose-900 md:text-2xl";
+
 function Modal1({ lang }: { lang: Language }) {
   const zh = lang === "zh";
   const [pathwayStep, setPathwayStep] = useState(0);
@@ -495,124 +498,146 @@ function Modal1({ lang }: { lang: Language }) {
     { version: "V4", title: "Build an evaluable experience", goal: "What was built", text: "Combined open input, a compressed three-day flow, two Mirrors, and four directions into a complete test prototype.", result: "Participants could experience the pathway rather than judge isolated screens.", image: "ntn-v4.webp" },
     { version: "V5", title: "Converge through evidence", goal: "What changed", text: "Participant and expert feedback rewrote eligibility, response order, completion states, and off-state logic.", result: "The final output is a clearer, controllable, ethically bounded interaction specification.", image: "ntn-weekly-reflection.webp" },
   ];
-  const evaluation = zh ? [
-    ["柔和、可跳过的 Mirror 被整体接受", "保留试探性语言、纠正权与跳过入口。"],
-    ["不同用户需要不同形式的支持", "四条方向保持平行，不设唯一正确路径。"],
-    ["小步骤能把反思转化为行动", "V5 将该方向扩展为可完成的多轮体验。"],
-    ["专家关注误判、隐私与临床化风险", "增加资格规则、关闭逻辑、数据限制与非诊断边界。"],
-  ] : [
-    ["Gentle, skippable Mirrors were broadly accepted", "Retained tentative language, correction, and skip controls."],
-    ["Different users needed different forms of support", "Kept four directions equal rather than prescribing one route."],
-    ["Small steps could turn reflection into action", "V5 expanded this direction into a completable multi-turn experience."],
-    ["Experts prioritised false positives, privacy, and clinical overreach", "Added eligibility rules, off-state logic, data limits, and non-diagnostic boundaries."],
-  ];
+  const pathwayLabels = zh
+    ? ["需求识别", "同次会话判断", "跨会话判断", "提醒后分流"]
+    : ["Need recognition", "Same-session check", "Cross-session check", "Post-reflection routing"];
+
   return (
-    <div className="w-full max-w-[1440px] mx-auto px-12 py-8 md:px-24 md:py-16 lg:px-32">
-      <header className="mb-20">
-        <div className="flex flex-col md:flex-row md:items-end gap-5 mb-8">
-          <div className="p-5 bg-amber-100 border-2 border-ink rounded-3xl shadow-[3px_3px_0px_0px_rgba(45,45,45,1)] w-fit"><Brain className="w-10 h-10 text-amber-600" /></div>
-          <div><p className="text-[9px] font-black uppercase tracking-[.22em] text-amber-600 mb-2">{zh ? "AI 产品 · 独立研究与设计" : "AI PRODUCT · INDEPENDENT PROJECT"}</p><h3 className="text-3xl md:text-5xl font-serif font-black">{zh ? "回声之外" : "Navigating the Noise"}</h3></div>
+    <div className="w-full max-w-[1440px] mx-auto px-5 py-8 sm:px-12 md:px-24 md:py-16 lg:px-32" data-project="ntn">
+      <header className="mb-9 grid gap-6 md:mb-12 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:gap-10">
+        <div className="min-w-0 md:flex md:flex-col md:justify-center">
+          <div className="mb-6 flex items-center gap-4 md:gap-5">
+            <div className="w-fit shrink-0 rounded-3xl border-2 border-ink bg-amber-100 p-4 shadow-[3px_3px_0_rgba(45,45,45,1)] md:p-5"><Brain className="h-8 w-8 text-amber-600 md:h-10 md:w-10" /></div>
+            <div><p className="mb-2 text-[9px] font-black uppercase tracking-[.22em] text-amber-700">{zh ? "AI 产品 · 独立研究与设计" : "AI PRODUCT · INDEPENDENT PROJECT"}</p><h3 className="text-3xl font-serif font-black md:text-5xl">{zh ? "回声之外" : "Navigating the Noise"}</h3></div>
+          </div>
+          <h4 className="mb-3 text-xl font-serif font-bold leading-snug lg:text-3xl">Responsible AI</h4>
+          <ul className="mb-3 flex flex-wrap gap-x-3 gap-y-1 text-base font-black leading-snug text-rose-900 lg:text-xl">
+            {(zh ? ["定义安全问题", "重构回应链路", "交付可体验原型"] : ["Define the safety problem", "Redesign the response flow", "Deliver an interactive prototype"]).map((item, index) => <li key={item} className="flex items-center gap-3">{index > 0 && <span aria-hidden="true" className="text-rose-900/45">·</span>}{item}</li>)}
+          </ul>
+          <p className="max-w-[41rem] text-sm font-medium leading-relaxed text-ink/80 lg:text-base">
+            {zh ? <><span className="block">聚焦英国高校学生在 AI 时代的情感支持需求（以学业为例）。</span><span className="block">探索通用对话 AI 如何提供情感支持，并帮助学生觉察反复求证。</span></> : "This project explores UK university students’ emotional support needs in the AI era, using academic concerns as a case. It asks how conversational AI can offer support and help students notice repeated reassurance-seeking."}
+          </p>
         </div>
-        <h4 className="max-w-4xl text-xl md:text-3xl font-serif font-bold leading-tight mb-5">
-          {zh ? "帮助用户识别反复求证，而不把关怀变成诊断。" : "Helping people notice repeated reassurance-seeking—without turning care into diagnosis."}
-        </h4>
-        <p className="max-w-3xl text-sm md:text-base leading-relaxed text-ink/65 font-medium">
-          {zh ? "一款可嵌入通用 AI 对话的反思机制：保持自然回应，在有足够证据时提供可跳过、可纠正的 Mirror，并将选择权留给用户。" : "A reflection mechanism for general-purpose AI chat: preserve natural responses, offer a skippable and correctable Mirror only when evidence is sufficient, and leave the next move with the user."}
-        </p>
-        <div className="flex flex-wrap gap-2 mt-6">{(zh ? ["独立研究与产品设计", "混合方法", "LLM Workflow", "可用性测试原型"] : ["Independent research & product design", "Mixed methods", "LLM workflow", "Usability-test prototype"]).map(x => <span key={x} className="px-3 py-1 bg-ink text-paper rounded-lg text-[9px] font-bold uppercase tracking-widest">{x}</span>)}</div>
+        <NTNProblemCard zh={zh} />
       </header>
       <Verdict lang={lang} color="#B45309"
-        text={zh ? "模型能识别，不等于产品就该展示：触发资格、退出机制和用户控制权，与模型能力同样重要。" : "A model being able to detect something doesn't mean the product should show it: eligibility, exits and user control matter as much as model capability."}
-        facts={zh ? [["V1 → V5", "五轮迭代"], ["13 + 3", "参与者 + 专家形成性评估"], ["双层架构", "自然对话层 + 反思决策层"]] : [["V1 → V5", "five iterations"], ["13 + 3", "participants + experts"], ["Two layers", "conversation + reflection"]]}
+        text={zh ? ["我把「好的情感支持」这个目标拆成了两个产品任务。", "一是回应用户此刻的需要。", "二是适时帮用户看见对话模式，重新做选择。"] : ["I broke good emotional support into two product tasks.", "First, respond to what the user needs now.", "Second, help the user notice the pattern at the right moment and choose how to continue."]}
+        facts={zh ? [["V1 → V5", "五版原型"], ["13 + 3", "学生与专家评估"], ["双层架构", "Web Demo · 可体验"]] : [["V1 → V5", "five prototype versions"], ["13 + 3", "students and expert reviewers"], ["Two layers", "interactive web demo"]]}
         role={zh ? "独立完成研究、交互设计、Prompt 策略、GPT 接入与 Web Demo" : "Independent research, interaction design, prompt strategy, GPT integration and web demo"} />
 
+      <div className="mb-12 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm leading-relaxed text-ink/75">
+        <p>{zh ? "原型可以体验两件事：在对话中收到反思提醒，以及回看一周里反复出现的担忧。" : "The prototype shows two moments: a reflection during chat and a look back at recurring worries over a week."}</p>
+        <a href="#ntn-v5-demo" className="font-bold text-amber-800 underline underline-offset-4">{zh ? "查看原型演示" : "See the prototype"}</a>
+        <a href="Xiaoyuan_Wang-MSc_Thesis_Navigating_the_Noise.pdf" target="_blank" rel="noopener noreferrer" className="font-bold text-amber-800 underline underline-offset-4">{zh ? "论文全文（PDF）" : "Full thesis (PDF)"}</a>
+      </div>
 
-      <section className="mb-16">
+      <section className="mb-16" aria-label={zh ? "用户研究如何推动设计" : "How user research informed the design"}>
+        <SH i={1} prominent label={zh ? "用户研究如何推动设计" : "How user research informed the design"} />
+        <NTNResearch zh={zh} />
+      </section>
+
+      <section className="mb-20">
+        <SH i={2} prominent label={zh ? "两层交互架构" : "Two-layer interaction architecture"} />
+        <NTNArchitecture zh={zh} />
+      </section>
+
+      <section className="mb-20">
+        <SH i={3} prominent featured label={zh ? "对话回应策略" : "Conversation response strategy"} />
+        <p className="mb-4 text-base font-bold leading-relaxed">{zh ? <>先回应当下需要。<strong className="text-rose-900">证据充分时，才开启反思分支。</strong></> : <>Respond to the current need first. <strong className="text-rose-900">Open the reflection branch when there is enough evidence.</strong></>}</p>
+        <dl className="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {(zh ? [
+            ["输入", "判断用户此刻需要情绪支持、具体帮助，还是已经觉察到自己的模式。"],
+            ["条件判断", "分别检查同次会话的反复求证，以及同一事件是否跨会话重现。"],
+            ["分流", "有具体任务就先处理。反思条件满足时给出提醒，并提供可选的支持方向。"],
+            ["退出", "用户可纠正或跳过提醒。跳过或完成选择后回到普通对话。"],
+          ] : [
+            ["Input", "Identify the current need: emotion, a task, or self-awareness."],
+            ["Condition", "Check evidence within and across conversations separately."],
+            ["Routing", "Handle new tasks first. Offer reflection when evidence is sufficient."],
+            ["Exit", "Return to ordinary conversation after completion or skipping."],
+          ]).map(([title, detail], index) => <div key={title} className={`rounded-xl border p-3 ${index === 1 || index === 2 ? "border-rose-200 bg-rose-50" : "border-ink/15 bg-white"}`}><dt className={`font-black ${index === 1 || index === 2 ? "text-rose-900" : "text-ink"}`}>{title}</dt><dd className="mt-1 text-sm leading-relaxed text-ink/80">{detail}</dd></div>)}
+        </dl>
+        <h6 className={`mt-6 mb-4 ${ntnResponseSubheading}`}>{zh ? "03.1 / 回应链路" : "03.1 / Response flow"}</h6>
+        <div className="space-y-4" data-ntn-pathway>
+          <figure className="overflow-hidden rounded-[2rem] border-2 border-ink bg-white shadow-[5px_5px_0_rgba(45,45,45,1)]">
+            <div className="relative">
+              <img src={zh ? "ntn-v5-response-pathway-zh.webp" : "ntn-v5-response-pathway.webp"} alt={zh ? "NTN V5 对话回应链路" : "NTN V5 conversational response pathway"} className="w-full h-auto" />
+              {["top-[13%] h-[25%]", "top-[38%] h-[19%]", "top-[57%] h-[22%]", "top-[79%] h-[21%]"].map((position, step) => (
+                <button key={position} type="button" aria-label={pathwayLabels[step]} aria-pressed={pathwayStep === step} aria-controls="ntn-pathway-detail" onClick={() => setPathwayStep(step)} className={`absolute inset-x-0 w-full border-0 transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-700 ${position} ${pathwayStep === step ? "bg-amber-300/10 ring-2 ring-inset ring-amber-500/45" : "bg-transparent hover:bg-white/10"}`} />
+              ))}
+            </div>
+            <figcaption className="px-5 py-3 border-t border-ink/10 text-xs text-ink/70">{zh ? "点击图中的任一阶段，下方会切换到对应的链路解析。" : "Select a stage in the diagram to update the pathway detail below."}</figcaption>
+          </figure>
+          <div id="ntn-pathway-detail" aria-live="polite"><NTNDemo lang={lang} activeStep={pathwayStep} showSelector={false} /></div>
+        </div>
+      </section>
+
+      <section className="mb-14" aria-label={zh ? "反思触发策略" : "Reflection trigger strategy"}>
+        <h6 className={`mb-4 ${ntnResponseSubheading}`}>{zh ? "03.2 / 反思触发策略" : "03.2 / Reflection trigger strategy"}</h6>
+        <NTNTriggerConditions zh={zh} />
+      </section>
+
+      <section id="ntn-v5-demo" className="mb-20 scroll-mt-8" aria-label={zh ? "V5 设计展示" : "V5 design showcase"}>
+        <h5 className="mb-2 text-2xl font-serif font-black md:text-3xl">{zh ? "V5 原型界面" : "V5 prototype screens"}</h5>
+        <p className="mb-5 text-sm leading-relaxed text-ink/75">{zh ? "对话中的 Mirror 帮助学生及时看见反复求证。每周回顾把多次对话放在一起，帮助学生回看自己反复在意了什么、试过哪些应对方向。" : "A Mirror makes repeated reassurance-seeking visible during chat. Weekly Reflection brings conversations together so students can see what they kept returning to and which responses they chose."}</p>
         <div className="grid md:grid-cols-[1fr_1.35fr] gap-5">
-          <figure><div className="rounded-[1.5rem] overflow-hidden border-2 border-ink bg-white shadow-[4px_4px_0_rgba(45,45,45,1)]"><img src={zh ? "ntn-v5-mirror-zh.webp" : "ntn-v5-mirror.webp"} alt={zh ? "V5：对话中出现 Mirror 与支持方向" : "A Mirror and support directions inside the chat"} className="w-full h-auto" /></div><figcaption className="text-xs text-ink/55 mt-2">{zh ? "① V5 对话中：证据充分时出现可跳过的 Mirror，并给出几种支持方向" : "① V5 in chat: a skippable Mirror appears only with enough evidence, followed by support directions"}</figcaption></figure>
-          <figure><div className="rounded-[1.5rem] overflow-hidden border-2 border-ink bg-white shadow-[4px_4px_0_rgba(45,45,45,1)]"><img src="ntn-weekly-reflection.webp" alt={zh ? "Weekly Reflection 报告" : "Weekly Reflection report"} className="w-full h-auto" /></div><figcaption className="text-xs text-ink/55 mt-2">{zh ? "② 一周之后：Weekly Reflection 用用户自己的话汇总反复出现的担忧" : "② After a week: the Weekly Reflection summarises recurring worries in the user's own words"}</figcaption></figure>
+          <figure><div className="rounded-[1.5rem] overflow-hidden border-2 border-ink bg-white shadow-[4px_4px_0_rgba(45,45,45,1)]"><img src={zh ? "ntn-v5-mirror-zh.webp" : "ntn-v5-mirror.webp"} alt={zh ? "V5：对话中出现 Mirror 与支持方向" : "A Mirror and support directions inside the chat"} className="w-full h-auto" /></div><figcaption className="text-xs text-ink/70 mt-2">{zh ? "① V5 对话中：提醒出现后，用户仍可以决定接下来怎么聊。" : "① V5 in chat: after a reflection appears, the user chooses how to continue."}</figcaption></figure>
+          <figure><div className="rounded-[1.5rem] overflow-hidden border-2 border-ink bg-white shadow-[4px_4px_0_rgba(45,45,45,1)]"><img src="ntn-weekly-reflection.webp" alt={zh ? "Weekly Reflection 报告" : "Weekly Reflection report"} className="w-full h-auto" /></div><figcaption className="text-xs text-ink/55 mt-2">{zh ? "② 每周回顾：看看这一周反复担心了什么、选过哪些应对方向。" : "② Weekly Reflection: users can inspect, correct, or delete the evidence used to summarise recurring worries."}</figcaption></figure>
+        </div>
+        <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm font-bold text-amber-800">
+          <a href={`ntn-v5-participant-final.html?lang=${zh ? "zh" : "en"}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 underline underline-offset-4"><ExternalLink className="h-4 w-4" />{zh ? "打开 V5 原型" : "Open the V5 prototype"}</a>
+          <a href="ntn-v5-participant-final.html" download="NTN-V5-Participant-Final.html" className="inline-flex items-center gap-2 underline underline-offset-4"><Download className="h-4 w-4" />{zh ? "下载 HTML" : "Download HTML"}</a>
         </div>
       </section>
 
       <section className="mb-20">
-        <div className="rounded-[2rem] border-2 border-ink bg-ink overflow-hidden shadow-[8px_8px_0px_0px_rgba(194,65,12,.35)]">
-          <div className="p-5 md:p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-5 text-paper">
-            <div className="flex items-start gap-4">
-              <div className="w-11 h-11 rounded-xl bg-amber-300 text-ink flex items-center justify-center shrink-0"><Play className="w-5 h-5" fill="currentColor" /></div>
-              <div><p className="text-[9px] font-black uppercase tracking-[.2em] text-amber-300 mb-1">V5 · FINAL PARTICIPANT EXPERIENCE</p><h5 className="text-xl md:text-2xl font-serif font-black">{zh ? "先体验，再看设计如何形成" : "Experience it before reading the process"}</h5><p className="text-xs text-paper/60 mt-1">{zh ? "三日压缩流程 · 两类 Mirror · 四种支持方向 · Weekly Reflection" : "Three-day flow · two Mirrors · four directions · weekly reflection"}</p></div>
-            </div>
-            <div className="flex flex-wrap gap-2 shrink-0">
-              <a href={`ntn-v5-participant-final.html?lang=${zh ? "zh" : "en"}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-300 text-ink text-xs font-black hover:bg-amber-200 transition-colors"><ExternalLink className="w-4 h-4" />{zh ? "新窗口体验" : "Open full experience"}</a>
-              <a href="ntn-v5-participant-final.html" download="NTN-V5-Participant-Final.html" className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-paper/30 text-paper text-xs font-black hover:bg-paper/10 transition-colors"><Download className="w-4 h-4" />{zh ? "下载 HTML" : "Download HTML"}</a>
-            </div>
-          </div>
-          <div className="bg-paper border-t-2 border-ink p-2 md:p-3"><iframe key={lang} src={`ntn-v5-participant-final.html?lang=${zh ? "zh" : "en"}`} title={zh ? "NTN V5 最终参与者体验" : "NTN V5 final participant experience"} className="w-full h-[520px] md:h-[650px] rounded-[1.35rem] border border-ink/20 bg-white" loading="lazy" /></div>
-        </div>
-      </section>
-
-      <section className="mb-24">
-        <SH i={1} label={zh ? "产品问题" : "PRODUCT CHALLENGE"} />
-        <p className="w-full text-base md:text-lg font-semibold text-ink/75 leading-relaxed mb-6">{zh ? "研究关注的不是用户是否应该向 AI 寻求支持，而是产品如何在保留即时帮助价值的同时，让反复求证与反刍模式有机会被用户自己看见。" : "The project does not ask whether people should seek support from AI; it asks how a product can preserve immediate help while enabling users to notice recurring reassurance-seeking and rumination for themselves."}</p>
-        <div className="grid md:grid-cols-[1.2fr_.8fr] gap-6">
-          <div className="p-8 bg-white border-2 border-ink rounded-[2rem] shadow-[4px_4px_0px_0px_rgba(45,45,45,1)]"><p className="text-xl md:text-2xl font-serif font-black leading-snug">{zh ? "用户向 AI 倾诉情绪压力时，持续收到相似安慰，可能只带来短暂缓解，却让对话停留在反复求证。" : "When users disclose emotional strain to AI, repeated reassurance may offer short-term relief while keeping the conversation inside a validation loop."}</p></div>
-          <div className="p-8 bg-amber-50 border-2 border-ink rounded-[2rem]"><p className="text-[9px] font-black uppercase tracking-widest text-amber-700 mb-3">DESIGN QUESTION</p><p className="text-base font-bold leading-relaxed">{zh ? "AI 如何在不增加焦虑、羞耻或临床判断感的前提下，帮助用户察觉反复的反刍与求证模式？" : "How might AI help users notice recurring rumination and reassurance-seeking without increasing anxiety, shame, or perceived clinical judgement?"}</p></div>
-        </div>
-      </section>
-
-      <section className="mb-20">
-        <SH i={2} label={zh ? "最终系统与机制" : "FINAL SYSTEM & MECHANISM"} />
-        <p className="w-full text-base md:text-lg font-semibold text-ink/75 leading-relaxed mb-6">{zh ? "最终系统以自然对话为主层，并在证据充分时加入可纠正、可跳过的条件式反思；它把即时回应、模式判断、用户选择与长期回顾组织成一套连续但彼此受限的交互架构。" : "The final system keeps natural conversation as the primary layer and adds correctable, skippable reflection only when evidence qualifies, linking immediate response, pattern judgement, user choice, and longitudinal review within one bounded architecture."}</p>
-        <div className="grid lg:grid-cols-[1.7fr_.75fr] gap-5 items-stretch">
-          <figure className="overflow-hidden rounded-[2rem] border-2 border-ink bg-white flex items-center"><img src={zh ? "ntn-v5-interaction-architecture-zh.webp" : "ntn-v5-interaction-architecture.webp"} alt={zh ? "NTN 理想状态交互架构" : "NTN final interaction architecture"} className="w-full h-auto" /></figure>
-          <div className="grid grid-cols-1 gap-3">{(zh ? [["自然对话", "先回应具体任务、情绪表达或用户已有觉察。"], ["条件判断", "综合证据，并区分同次停留与跨时间重复。"], ["反思与选择", "Mirror 保持暂定且可纠正，由用户决定下一步。"], ["长期回顾", "只汇总可追溯的担忧线索与选择，并允许删除。"]] : [["Natural conversation", "Respond first to tasks, emotion, or existing awareness."], ["Conditional judgement", "Combine evidence and separate dwelling from recurrence."], ["Reflection and choice", "Keep Mirrors tentative and let the user decide."], ["Longitudinal review", "Summarise only traceable strands and choices, with deletion."]]).map(([title,text],i)=><div key={title} className="p-5 rounded-2xl border border-ink/15 bg-white flex flex-col justify-center"><span className="text-[9px] font-black text-terracotta">0{i+1}</span><h6 className="text-base font-black mt-1">{title}</h6><p className="text-xs text-ink/55 mt-2 leading-relaxed">{text}</p></div>)}</div>
-        </div>
-      </section>
-
-      <section className="mb-20">
-        <SH i={3} label={zh ? "核心交互链路" : "CORE INTERACTION PATHWAY"} />
-        <p className="w-full text-base md:text-lg font-semibold text-ink/75 leading-relaxed mb-6">{zh ? "架构定义系统包含什么，链路则说明系统在何时做出何种判断：当前需要决定普通回应，同次与跨时间证据决定 Mirror 是否出现，Mirror 后的用户回应再决定支持方向与退出方式。" : "The architecture defines what the system contains; the pathway explains when each judgement occurs: present need shapes the ordinary reply, same-session and across-time evidence govern Mirror eligibility, and the user's post-Mirror response determines support and exit."}</p>
-        <figure className="relative overflow-hidden rounded-[2rem] border-2 border-ink bg-white shadow-[5px_5px_0px_0px_rgba(45,45,45,1)]"><img src={zh ? "ntn-v5-response-pathway-zh.webp" : "ntn-v5-response-pathway.webp"} alt={zh ? "NTN V5 对话回应链路" : "NTN V5 conversational response pathway"} className="w-full h-auto" /><div className="absolute inset-x-0 top-0 bottom-[3.2rem]" aria-label={zh ? "选择链路阶段" : "Select pathway stage"}>{["top-[13%] h-[25%]","top-[38%] h-[19%]","top-[57%] h-[22%]","top-[79%] h-[21%]"].map((position,step)=><button key={step} type="button" aria-label={zh ? `查看链路阶段 ${step+1}` : `View pathway stage ${step+1}`} aria-pressed={pathwayStep===step} onClick={()=>setPathwayStep(step)} className={`absolute inset-x-0 w-full border-0 transition-colors ${position} ${pathwayStep===step ? "bg-amber-300/10 ring-2 ring-inset ring-amber-500/45" : "bg-transparent hover:bg-white/10"}`} />)}</div><figcaption className="relative px-5 py-4 border-t border-ink/10 text-xs text-ink/55 bg-white">{zh ? "点击图中的任一阶段，下方将显示对应的设计判断。" : "Click any stage in the pathway to show its design rationale below."}</figcaption></figure>
-        <p className="w-full mt-6 mb-6 text-base md:text-lg font-semibold text-ink/75 leading-relaxed">{zh ? "这条链路把“识别模式”转化为一组可检查的产品规则：每一步都有明确证据来源、回应方式和返回自然对话的出口，因此 Mirror 是对话中的条件式反思节点，而不是持续接管对话的模式。" : "The pathway turns pattern recognition into inspectable product rules: every stage has an evidence source, a response, and an exit to ordinary conversation, making the Mirror a conditional reflection point rather than a mode that takes over the exchange."}</p>
-        <NTNDemo lang={lang} activeStep={pathwayStep} onStepChange={setPathwayStep} showSelector={false} />
-        <div className="grid md:grid-cols-3 gap-3 mt-5">{(zh ? [
-          ["自然回应保持优先", "普通回应与模式识别分层，先保持对话质量。"],
-          ["结论来自组合证据", "同次停留与跨时间返回使用不同的证据规则。"],
-          ["下一步由用户决定", "Mirror 打开多个选择，并允许用户直接返回对话。"],
-        ] : [
-          ["Natural response remains primary", "Ordinary response and pattern reflection are separated."],
-          ["Combined evidence supports judgement", "Dwelling and recurrence use different evidence rules."],
-          ["The user chooses the next step", "A Mirror opens directions and preserves a return to conversation."],
-        ]).map(([title, text], i) => <div key={title} className="p-4 rounded-2xl border border-ink/15 bg-paper"><span className="text-[9px] font-black text-terracotta">0{i + 1}</span><h6 className="text-sm font-black mt-1 mb-1">{title}</h6><p className="text-xs text-ink/55 leading-relaxed">{text}</p></div>)}</div>
-      </section>
-
-      <section className="mb-20">
-        <SH i={4} label={zh ? "三阶段迭代" : "THREE-STAGE ITERATION"} />
-        <p className="w-full text-base md:text-lg font-semibold text-ink/75 leading-relaxed mb-6">{zh ? "链路确定了最终规则，而三阶段迭代解释这些规则如何形成：项目先验证反思机制是否有价值，再把抽象机制转化为可体验流程，最后依据正式评估收紧触发、控制与退出条件。" : "The pathway states the final rules; the three-stage iteration shows how they formed—first testing the value of reflection, then making the mechanism experiential, and finally tightening triggers, controls, and exits through formal evaluation."}</p>
+        <SH i={4} prominent label={zh ? "V1–V5 Demo 迭代" : "V1–V5 prototype iterations"} />
         <div className="grid md:grid-cols-3 gap-5">{iteration.map((item) => <article key={item.version} className="overflow-hidden bg-white border-2 border-ink rounded-2xl"><div className="p-5"><div className="flex items-center gap-2 mb-2"><GitBranch className="w-4 h-4 text-terracotta" /><span className="text-xs font-black text-terracotta">{item.version}</span></div><h6 className="text-lg font-black mb-3">{item.title}</h6><p className="text-[9px] font-black uppercase tracking-widest text-ink/40 mb-1">{item.goal}</p><p className="text-xs leading-relaxed text-ink/65">{item.text}</p></div><img src={item.image} alt={`${item.version} ${item.title}`} className="w-full aspect-[16/10] object-cover object-top border-y border-ink/10" /><p className="p-4 text-xs font-medium leading-relaxed bg-amber-50"><span className="font-black text-terracotta">→ </span>{item.result}</p></article>)}</div>
       </section>
 
       <section className="mb-20">
-        <SH i={5} label={zh ? "评估如何推动 V5" : "HOW EVALUATION SHAPED V5"} />
-        <p className="w-full text-base md:text-lg font-semibold text-ink/75 leading-relaxed mb-6">{zh ? "正式评估把“能够运行”的原型推进为“规则能够被解释”的 V5：参与者证据揭示体验中的清晰度、时机与压力，专家证据检查安全、可实施性与边界，两者共同决定哪些机制保留、收紧或关闭。" : "Formal evaluation moved the prototype from functioning to explainable: participant evidence revealed clarity, timing, and pressure in use, while expert evidence tested safety, feasibility, and boundaries; together they determined what V5 retained, tightened, or closed."}</p>
+        <SH i={5} prominent label={zh ? "最终验证" : "Prototype validation"} />
+        <p className="w-full text-sm md:text-base text-ink/75 leading-relaxed mb-5">{zh ? "13 名学生体验了三个压缩模拟日的虚构学业情境，3 位专家分别从 AI 安全、AI 产品和心理学角度评审原型。" : "Thirteen students tried fictional academic scenarios across three compressed days. Three experts reviewed the prototype from AI safety, AI product, and psychology perspectives."}</p>
         <div className="grid lg:grid-cols-2 gap-5 mb-6">
           <figure className="overflow-hidden rounded-2xl border-2 border-ink bg-white"><img src={zh ? "ntn-participant-evaluation-zh.webp" : "ntn-participant-evaluation.webp"} alt={zh ? "参与者评估分析" : "Participant evaluation analysis"} className="w-full h-auto" /><figcaption className="p-4 border-t border-ink/10"><strong className="block text-xs mb-1">{zh ? "参与者体验证据" : "Participant experience evidence"}</strong><span className="block text-[10px] text-ink/50">{zh ? "比较 Mirror、四个支持方向与 Weekly Reflection 的清晰度、时机、语气和感知价值。" : "Comparing clarity, timing, tone, and perceived value across Mirrors, support directions, and weekly reflection."}</span></figcaption></figure>
           <figure className="overflow-hidden rounded-2xl border-2 border-ink bg-white"><img src={zh ? "ntn-expert-evaluation-zh.webp" : "ntn-expert-evaluation.webp"} alt={zh ? "专家评估分析" : "Expert evaluation analysis"} className="w-full h-auto" /><figcaption className="p-4 border-t border-ink/10"><strong className="block text-xs mb-1">{zh ? "专家审查证据" : "Expert review evidence"}</strong><span className="block text-[10px] text-ink/50">{zh ? "汇总 AI 安全、产品和心理学视角对机制价值、风险和可实施性的判断。" : "Synthesising AI safety, product, and psychology perspectives on value, risk, and feasibility."}</span></figcaption></figure>
         </div>
-        <div className="grid md:grid-cols-[.62fr_1.38fr] gap-5">
-          <div className="p-7 rounded-[2rem] bg-ink text-paper"><p className="text-[9px] uppercase tracking-[.2em] text-paper/50 font-black mb-4">FORMAL EVALUATION</p><div className="flex gap-8"><div><strong className="text-5xl font-serif text-amber-300">13</strong><p className="text-xs mt-1">{zh ? "参与者" : "participants"}</p></div><div><strong className="text-5xl font-serif text-amber-300">3</strong><p className="text-xs mt-1">{zh ? "专家" : "experts"}</p></div></div><p className="text-xs text-paper/55 leading-relaxed mt-6">{zh ? "作品集只呈现改变设计的证据，不展开数据表。" : "Only evidence that changed the design is shown here."}</p></div>
-          <div className="grid gap-3">{evaluation.map(([finding, change]) => <div key={finding} className="p-4 bg-white border border-ink/15 rounded-2xl flex gap-3"><CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" /><div><p className="text-sm font-black">{finding}</p><p className="text-xs text-ink/55 mt-1">→ {change}</p></div></div>)}</div>
+        <h6 className="mt-6 mb-3 text-base font-black">{zh ? "评估结论" : "Evaluation findings"}</h6>
+        <div className="grid items-stretch gap-5 md:grid-cols-[.62fr_1.38fr]">
+          <div className="flex flex-col justify-between gap-6 rounded-[2rem] bg-ink p-7 text-paper">
+            <p className="text-xs font-black">{zh ? "V4 评估样本" : "V4 evaluation sample"}</p>
+            <div className="flex gap-8">
+              <div><strong className="text-5xl font-serif text-amber-300">13</strong><p className="mt-1 text-xs">{zh ? "学生参与者" : "students"}</p></div>
+              <div><strong className="text-5xl font-serif text-amber-300">3</strong><p className="mt-1 text-xs">{zh ? "专家" : "experts"}</p></div>
+            </div>
+            <p className="text-xs leading-relaxed text-paper/70">{zh ? "形成性评估覆盖提醒的清晰度、语气、时机和用户控制。" : "The formative evaluation covered clarity, tone, timing, and user control."}</p>
+          </div>
+          <div className="grid gap-3">
+            <article className="rounded-2xl border border-ink/15 bg-white p-4 md:p-5">
+              <h6 className="mb-1 text-sm font-black">{zh ? "学生体验" : "Student experience"}</h6>
+              <p className="text-sm leading-relaxed text-ink/80">{zh ? <><strong>学生反馈整体偏正向，提醒语气评价最高。</strong>13 名学生中，11 人给语气打了 4–5 分，9 人给时机打了 4–5 分，8 人给有用性打了 4–5 分。有学生喜欢先被倾听、再决定下一步，也有人觉得过深或重复的追问带来了压力。贴合当前任务的帮助和具体可行的小步骤受到肯定。</> : <><strong>Student feedback was generally positive, with tone rated highest.</strong> Of 13 students, 11 rated tone 4–5, nine rated timing 4–5, and eight rated usefulness 4–5. Some valued being heard before choosing a next step, while others found deep or repeated probing pressuring. Students appreciated concrete task help and manageable next steps.</>}</p>
+            </article>
+            <article className="rounded-2xl border border-ink/15 bg-white p-4 md:p-5">
+              <h6 className="mb-1 text-sm font-black">{zh ? "专家判断" : "Expert review"}</h6>
+              <p className="text-sm leading-relaxed text-ink/80">{zh ? <>3 位专家对原型的逻辑连贯性均给出 <strong>4/5 分</strong>。AI 安全专家关注上下文缺失或历史线索过时时的误判，AI 产品专家关注具体任务能否得到处理、流程能否顺畅收尾，心理学专家强调让用户掌握反思的深度和节奏。</> : <>All three experts rated logical coherence <strong>4/5</strong>. The AI safety reviewer focused on misclassification when context was incomplete or outdated. The product reviewer focused on handling concrete tasks and closing the flow. The psychology reviewer emphasised user control over the depth and pace of reflection.</>}</p>
+            </article>
+            <article className="rounded-2xl border border-rose-200 bg-rose-50 p-4 md:p-5">
+              <h6 className="mb-1 text-sm font-black text-rose-900">{zh ? "设计结论" : "Design conclusion"}</h6>
+              <p className="text-base font-black leading-snug text-rose-900">{zh ? "反思提醒有助于用户觉察自己正在反复求证。" : "Reflection prompts helped users notice their repeated reassurance-seeking."}</p>
+              <p className="mt-2 text-sm leading-relaxed text-ink/80">{zh ? "在模拟情境中，有学生借助提醒看见自己反复回到了同一个担忧。反馈也说明，提醒要选对时机，并让用户能纠正、跳过或自行选择下一步。" : "In the simulated scenarios, some students used the prompt to notice that they were returning to the same worry. Feedback also highlighted the importance of timing and letting users correct, skip, or choose what to do next."}</p>
+            </article>
+          </div>
         </div>
       </section>
 
       <section className="mb-20">
         <SH i={6} label={zh ? "研究基础" : "RESEARCH FOUNDATIONS"} />
-        <p className="w-full text-base md:text-lg font-semibold text-ink/75 leading-relaxed mb-6">{zh ? "NTN 的理论逻辑从“为何使用 AI”走向“何时形成循环”，再转化为“如何以自主、有限且可纠正的方式介入”；文献在这里提供设计依据，而不是替原型证明临床效果。" : "NTN's theoretical chain moves from why people turn to AI, to when interaction may become cyclical, and finally to how reflection can remain autonomous, bounded, and correctable; the literature informs design rather than proving clinical effect."}</p>
         <div className="grid md:grid-cols-2 gap-4">
           {(zh ? [
-            ["01 · 支持为何具有吸引力", "即时、可用与无评判感解释了学生为何把通用 AI 用于情绪支持。", "Luo et al. (2025); Al-Zahrani (2025); Rackoff, Zhang & Newman (2025)"],
-            ["02 · 舒适如何可能变成循环", "短期缓解可能伴随持续求证；设计应关注确定性寻求的功能，而不是简单计算消息次数。", "Parrish & Radomsky (2010); Radomsky et al. (2019); Nolen-Hoeksema et al. (2008)"],
-            ["03 · AI 关系中的收益与风险并存", "情感支持、陪伴与依赖风险可以同时存在，因此产品需要识别风险但避免把所有使用病理化。", "Laestadius et al. (2024); Phang et al. (2025); Fang et al. (2025)"],
-            ["04 · 反思必须保留自主与边界", "自主、胜任与联结被转化为可跳过、可纠正、非评分式的交互要求，并以受限干预作为比较基准。", "Deci & Ryan (1985); Ryan & Deci (2000); Alberts, Lyngs & Lukoff (2024)"],
+            ["01 · 学生为什么会向 AI 倾诉", "即时回应、随时可用、较少感到被评判，让 AI 成为一些学生容易开口的对象。", "Luo et al. (2025); Al-Zahrani (2025); Rackoff, Zhang & Newman (2025)"],
+            ["02 · 反复求证如何发生", "安慰能让人暂时安心。担忧仍在时，用户可能换一种问法继续寻求确定的答案。", "Parrish & Radomsky (2010); Radomsky et al. (2019); Nolen-Hoeksema et al. (2008)"],
+            ["03 · 什么情况下值得介入", "根据对话内容判断用户是否反复回到同一担忧，同时保留普通对话的支持价值。", "Laestadius et al. (2024); Phang et al. (2025); Fang et al. (2025)"],
+            ["04 · 怎样把决定权留给用户", "参考自我决定理论，让用户能跳过或纠正提醒，也能选择一个小行动或寻找现实支持。", "Deci & Ryan (1985); Ryan & Deci (2000); Alberts, Lyngs & Lukoff (2024)"],
           ] : [
             ["01 · Why support attracts use", "Immediacy, availability, and non-judgement help explain why students turn to general-purpose AI for emotional support.", "Luo et al. (2025); Al-Zahrani (2025); Rackoff, Zhang & Newman (2025)"],
             ["02 · How comfort may become cyclical", "Short-term relief can coexist with continued reassurance-seeking, so design attends to function rather than message counts.", "Parrish & Radomsky (2010); Radomsky et al. (2019); Nolen-Hoeksema et al. (2008)"],
@@ -622,11 +647,9 @@ function Modal1({ lang }: { lang: Language }) {
         </div>
       </section>
 
-      <section>
-        <SH i={7} label={zh ? "边界" : "BOUNDARIES"} />
-        <p className="w-full text-base md:text-lg font-semibold text-ink/75 leading-relaxed mb-6">{zh ? "研究与评估共同限定了这项工作的结论范围：NTN 提供的是一套可讨论、可测试的交互规范，其价值在于让反思机制更透明、更可控，而不是声称识别或治疗心理问题。" : "Research and evaluation define the limits of the claim: NTN is a discussable, testable interaction specification whose value lies in making reflection transparent and controllable—not in identifying or treating psychological conditions."}</p>
-        <div className="p-6 bg-rose-50 border-2 border-ink rounded-[2rem] flex flex-col md:flex-row md:items-center gap-4 md:justify-between"><p className="max-w-3xl text-sm leading-relaxed text-ink/70">{zh ? "NTN 是经过形成性评估的交互设计规范，而非临床工具：它不诊断、不测量情绪，也不声称已经验证长期效果。" : "NTN is a formatively evaluated interaction specification, not a clinical tool: it does not diagnose, measure emotion, or claim validated long-term outcomes."}</p><span className="px-4 py-2 rounded-full bg-white border border-ink/15 text-[10px] font-black uppercase tracking-widest whitespace-nowrap">DESIGN, NOT DIAGNOSIS</span></div>
-      </section>
+      <p className="border-t border-ink/10 pt-4 text-xs leading-relaxed text-ink/65">
+        <strong>{zh ? "验证范围" : "Validation scope"}</strong>{zh ? " · V5 用模拟学业对话展示并检验了提醒、选择和回顾的交互。自动识别的准确性、触发门槛和长期效果仍需在真实对话中验证。" : " · V5 demonstrated and tested reflection, choice, and review in simulated academic chats. Recognition accuracy, trigger thresholds, and long-term effects remain open for real conversations."}
+      </p>
     </div>
   );
 }

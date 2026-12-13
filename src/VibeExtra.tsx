@@ -123,14 +123,14 @@ export function NinjaCard({ lang, onClick }: { lang: Language; onClick: () => vo
 /* ---------- 通用：开头的结论 ---------- */
 
 export function Verdict({ lang, color, text, facts, role }: {
-  lang: Language; color: string; text: string; facts: [string, string][]; role?: string;
+  lang: Language; color: string; text: string | [string, string, string]; facts: [string, string][]; role?: string;
 }) {
   return (
     <div className="mb-8 rounded-2xl border-2 border-ink bg-white overflow-hidden shadow-[3px_3px_0_rgba(45,45,45,1)]">
       <div className="grid md:grid-cols-[1.25fr_1fr]">
         <div className="p-5 md:p-6 border-b-2 md:border-b-0 md:border-r-2 border-ink/10" style={{ borderLeft: `5px solid ${color}` }}>
           <p className="text-[10px] font-black uppercase tracking-[0.2em] mb-2" style={{ color }}>{lang === "zh" ? "结论" : "Takeaway"}</p>
-          <p className="text-lg md:text-xl font-serif font-black leading-snug text-ink">{text}</p>
+          <p className="text-lg md:text-xl font-serif font-black leading-snug text-ink">{Array.isArray(text) ? text.map(line => <span key={line} className="block">{line}</span>) : text}</p>
           {role && <p className="text-xs text-ink/55 mt-3 leading-relaxed"><span className="font-black text-ink/70">{lang === "zh" ? "我的角色　" : "My role　"}</span>{role}</p>}
         </div>
         <div className="grid grid-cols-3">

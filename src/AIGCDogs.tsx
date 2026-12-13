@@ -1,9 +1,8 @@
 import { useState } from "react";
-import { ArrowRight, BookOpen, ChevronDown, Clapperboard } from "lucide-react";
+import { ArrowDown, ArrowRight, BookOpen, Clapperboard } from "lucide-react";
 import { motion } from "motion/react";
-import { prompt, shots, totalSeconds } from "./aigcDogScript";
-import { CopyPromptButton, ImageGenerationStrategy } from "./AIGCDogPrompts";
-import { WorkflowReflection, WorkflowRows, WorkflowSectionLabel } from "./VibeExtra";
+import { shots, totalSeconds } from "./aigcDogScript";
+import { ImageGenerationStrategy, ShotAcceptanceReview } from "./AIGCDogPrompts";
 
 type Language = "zh" | "en";
 const media = "/aigc-dogs/";
@@ -14,13 +13,14 @@ const copy = {
   zh: {
     sectionTitle: "AIGC 动画短片",
     title: "线条小狗的旅程",
-    subtitle: "基于多模型协同的 AIGC 动画生产工作流",
-    format: "AIGC 动画短片 · 45 秒",
+    subtitle: "用角色四视图和多图参考，把真实旅行素材做成一支黏土风短片。",
+    format: "45 秒成片 · 14 个分镜",
     view: "查看成片与生产链路",
     coverAlt: "两只黏土风格的小狗在微缩书店里翻书和拍照",
     filmTitle: "最终成片",
     openFilm: "打开原始视频",
     scriptTitle: "结构化剧本与时间轴",
+    scriptTransition: "把生成好的场景图编排成分镜，明确每个镜头的时长、动作和转场。",
     shotCount: "14 个镜头 · 16:9",
     timeline: "按镜头时长划分的时间轴",
     thumbnails: "分镜缩略图",
@@ -28,7 +28,7 @@ const copy = {
     shotLabel: "镜头",
     action: "场景与角色动作",
     cues: ["镜头语言", "音乐与音效", "转场"],
-    directionTitle: "导演与美术设计",
+    directionTitle: "导演与美术设计（为 Prompt 提供依据）",
     direction: [
       ["角色性格", "小白狗活泼搞怪，小黄狗内敛沉稳。用不同的动作和反应表现角色性格。"],
       ["构图与景别", "以对称构图框住舞台，在远景、中景、近景之间切换，交代地点、互动和道具细节。"],
@@ -37,47 +37,39 @@ const copy = {
       ["串场与转场", "用小狗走路串起场景，搭配纸板布景滑动、灯光和道具匹配。"],
       ["首尾呼应", "以拉幕揭开故事，以舞台表演和合幕收束，呼应开场。"],
     ],
-    workflowTitle: "多模型生产工作流",
+    workflowTitle: "从旅行照片到成片",
+    workflowFocus: "角色与画风固定，场景与动作按镜头调整。",
     workflow: [
-      ["ChatGPT", "创意构思、剧本设计、视觉效果参考图与 Prompt 编写。"],
-      ["Seedream 5.5", "生成角色四视图与场景，多轮抽卡后筛选分镜。"],
-      ["HappyWan", "先验证小样，再输入多张参考图和结构化视频 Prompt，生成完整有声动画。"],
+      ["定角色与画风", "ChatGPT", "生成两只小狗的四视图和黏土风格参考。"],
+      ["生成场景资产", "Seedream 5.5", "用旅行照做场景参考，大部分场景图一轮可用。"],
+      ["编排剧本与时间轴", "分镜编排", "用已有场景图组织镜头顺序、动作与时长。"],
+      ["试跑与生成成片", "HappyWan", "先跑 6 秒小样，修正规则后生成有声短片。"],
     ],
     assetTitle: "角色与美术设定",
-    ownership: "角色源自《线条小狗》漫画。角色四视图由 Seedream 5.5 生成，用于保持黏土角色的体形、材质和标志性配饰。",
-    assets: ["小黄狗四视图", "小白狗四视图", "帆船场景风格参考 · ChatGPT 生成"],
-    pilotTitle: "万圣节小样验证",
+    ownership: "角色源自《线条小狗》漫画。我用 ChatGPT 生成两只小狗的四视图和帆船风格图，分别用来固定角色外观与黏土风格。",
+    assets: ["小黄狗四视图 · ChatGPT 生成", "小白狗四视图 · ChatGPT 生成", "帆船场景风格参考 · ChatGPT 生成"],
+    generationTitle: "动画成片 Workflow",
+    videoStageTitle: "试跑与生成成片",
+    videoTransition: "把分镜时间轴和场景参考图交给 HappyWan，先试跑 6 秒小样，再生成 45 秒有声成片。",
+    pilotTitle: "小样纠偏 · 小黄狗的海军服",
     pilotVideo: "6 秒万圣节小样",
     pilot: [
-      ["问题发现", "万圣节小样中，小黄狗穿上了非预期的海军服饰。"],
-      ["原因分析", "初版 Prompt 没有明确角色四视图与场景参考图在服饰上的优先级。"],
-      ["优化策略", "后续 Prompt 以四视图为默认服饰依据，固定标志性配饰，仅在指定场景允许特殊换装。"],
+      ["发现", "6 秒小样里，小黄狗穿上了指令未要求的海军服。"],
+      ["判断", "角色四视图和场景参考都进了视频生成流程，初版 Prompt 没说清服装以哪张图为准。"],
+      ["修正", "明确以角色四视图为默认服装和标志性配饰的依据。正式制作时，只有分镜明确指定才换装。"],
     ],
-    finalTitle: "视频生成 Prompt",
-    openPrompt: "查看完整 45 秒视频 Prompt",
-    promptNote: "保留原始指令与参考图编号，末镜头在作品集内统一命名为「生日谢幕」。",
-    promptHeadings: ["角色与美术设定", "分镜与时间轴", "音乐与声音设计", "转场与镜头语言"],
-    through: "秒",
-    reference: "参考",
-    summaryTitle: "AI PM 工作流分析",
-    summary: [
-      ["结构化需求与事件编排", "将创意需求转化为具有时间约束、角色行为及视听要求的可执行生成指令。"],
-      ["模型验证与质量控制", "通过小样测试和结果筛选，验证模型能否满足复杂的内容生成需求。"],
-      ["多模型能力编排", "组合不同模型的能力，形成端到端的 AIGC 生产链路。"],
-    ],
-    reflectionTitle: "PM 反思",
-    reflection: "将创意意图转化为模型可理解、执行与验证的结构化需求，是 AIGC 产品设计的重要能力。",
   },
   en: {
     sectionTitle: "AIGC Animated Short",
     title: "The Journey of Two Little Dogs",
-    subtitle: "Multi-model AIGC Animation Production Workflow",
-    format: "AIGC Animated Short · 45 sec",
+    subtitle: "I used character turnarounds and multiple reference images to turn travel photos into a clay-style short film.",
+    format: "45-second film · 14 storyboard shots",
     view: "View the Film and Production Workflow",
     coverAlt: "Two clay-style dogs reading and taking photos in a miniature bookshop",
     filmTitle: "Final Film",
     openFilm: "Open the original video",
     scriptTitle: "Script & Storyboard Timeline",
+    scriptTransition: "Arrange the generated scenes into shots and specify their durations, actions, and transitions.",
     shotCount: "14 shots · 16:9",
     timeline: "Timeline segmented by shot duration",
     thumbnails: "Storyboard thumbnails",
@@ -85,7 +77,7 @@ const copy = {
     shotLabel: "Shot",
     action: "Scene & Character Action",
     cues: ["Camera & Framing", "Music & Sound", "Transition"],
-    directionTitle: "Creative & Art Direction",
+    directionTitle: "Creative & Art Direction (Basis for the Prompts)",
     direction: [
       ["Character personalities", "The white dog is lively and mischievous. The yellow dog is reserved and steady. Their gestures and reactions express that difference."],
       ["Composition & shot scale", "Symmetry frames the stage. Wide, medium and close shots alternate to show the setting, character exchanges and prop details."],
@@ -94,36 +86,27 @@ const copy = {
       ["Connecting shots", "The dogs walk between scenes, with sliding cardboard sets, lighting cues and prop match cuts connecting the action."],
       ["Opening & closing", "The opening curtain reveal is echoed by the final stage performance and curtain close."],
     ],
-    workflowTitle: "Multi-model Production Workflow",
+    workflowTitle: "From Travel Photos to Film",
+    workflowFocus: "Keep character and style fixed. Adapt the setting and action to each shot.",
     workflow: [
-      ["ChatGPT", "Develop the concept and script, create visual style references and write prompts."],
-      ["Seedream 5.5", "Generate character turnarounds and scenes, then select storyboard stills across several rounds of generation."],
-      ["HappyWan", "Validate with a pilot, then use multiple references and a structured video prompt to generate a complete film with sound."],
+      ["Set character and style", "ChatGPT", "Generate both turnarounds and a clay-style reference."],
+      ["Generate scene assets", "Seedream 5.5", "Build scenes from travel photos. Most stills were usable on the first generation."],
+      ["Build the script and timeline", "Storyboarding", "Use the scene images to plan shot order, action, and duration."],
+      ["Run a pilot and generate the film", "HappyWan", "Run a six-second pilot, revise the rules, then generate the film with sound."],
     ],
     assetTitle: "Character & Visual Design",
-    ownership: "The characters come from the 线条小狗 comic. The Seedream 5.5 turnarounds anchor their proportions, clay texture and distinguishing accessories.",
-    assets: ["Yellow Dog Turnaround", "White Dog Turnaround", "Sailboat Scene Style Reference · Generated with ChatGPT"],
-    pilotTitle: "Halloween Pilot Test",
+    ownership: "The characters come from the 线条小狗 comic. I used ChatGPT to generate both turnarounds and the sailboat reference, which anchor the character designs and clay style.",
+    assets: ["Yellow Dog Turnaround · ChatGPT", "White Dog Turnaround · ChatGPT", "Sailboat Scene Style Reference · ChatGPT"],
+    generationTitle: "Animation Production Workflow",
+    videoStageTitle: "Pilot and Final Film",
+    videoTransition: "Give HappyWan the storyboard timeline and scene references. Run a six-second pilot, then generate the 45-second film with sound.",
+    pilotTitle: "Pilot Fix · The Yellow Dog’s Sailor Outfit",
     pilotVideo: "6-second Halloween pilot",
     pilot: [
-      ["Finding", "In the Halloween pilot, the yellow dog appeared in an unintended sailor outfit."],
-      ["Cause", "The initial prompt did not specify whether the character turnarounds or the scene reference should govern wardrobe."],
-      ["Revision", "The revised prompt makes the turnarounds the default for wardrobe, preserves signature accessories and allows costume changes only in specified scenes."],
+      ["Finding", "The yellow dog appeared in an unrequested sailor outfit in the six-second pilot."],
+      ["Assessment", "Both the character turnarounds and scene references went into video generation. The prompt left wardrobe priority unclear."],
+      ["Fix", "Use the turnarounds as the source for default wardrobe and signature accessories. Change costumes only when explicitly specified in the storyboard."],
     ],
-    finalTitle: "Video Generation Prompt",
-    openPrompt: "View the Full 45-second Video Prompt",
-    promptNote: "English translation of the Chinese prompt. Reference IDs are retained and the final shot is titled Birthday Finale.",
-    promptHeadings: ["Characters & Art Direction", "Storyboard & Timeline", "Music & Sound Design", "Transitions & Camera Language"],
-    through: "s",
-    reference: "Reference",
-    summaryTitle: "AI PM Workflow Analysis",
-    summary: [
-      ["Structuring Requirements & Sequencing Events", "Translate a creative brief into executable generation instructions with timing constraints, character actions and audiovisual requirements."],
-      ["Model Validation & Quality Control", "Use a pilot and review generated outputs to check whether the model meets complex content requirements."],
-      ["Orchestrating Multiple Models", "Combine the capabilities of different models into an end-to-end AIGC production pipeline."],
-    ],
-    reflectionTitle: "PM Reflection",
-    reflection: "Turning creative intent into structured requirements a model can understand, execute and validate is a core skill in AIGC product design.",
   },
 };
 
@@ -182,7 +165,8 @@ function Storyboard({ lang }: { lang: Language }) {
 
   return (
     <section aria-labelledby="storyboard-title">
-      <h2 id="storyboard-title" className={`${sectionTitleClass} mb-5 scroll-mt-5`}>{t.scriptTitle}</h2>
+      <h3 id="storyboard-title" className="mb-2 scroll-mt-5 font-serif text-xl font-black md:text-2xl">{t.scriptTitle}</h3>
+      <p className="mb-4 text-sm leading-relaxed text-ink/75">{t.scriptTransition}</p>
       <div className="rounded-2xl border-2 border-ink bg-[#F5F0E5] p-3 sm:p-5">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm">
           <p className="font-bold tabular-nums">00:00–00:45</p>
@@ -248,65 +232,6 @@ function Storyboard({ lang }: { lang: Language }) {
   );
 }
 
-function FullPrompt({ lang }: { lang: Language }) {
-  const t = copy[lang];
-  const p = prompt[lang];
-  const paragraphs = "whitespace-pre-line break-words text-sm leading-relaxed text-ink/75";
-  const shotPrompts = shots.map(shot => ({
-    start: shot.start,
-    title: `${shot.start}–${shot.end}${t.through} · ${shot[lang].title}`,
-    reference: `${t.reference} ${shot.reference}`,
-    action: shot[lang].action,
-  }));
-  const fullText = [
-    p.brief,
-    `${t.promptHeadings[0]}\n\n${p.art}`,
-    `${t.promptHeadings[1]}\n\n${shotPrompts.map(shot => [shot.title, shot.reference, shot.action].join("\n")).join("\n\n")}`,
-    `${t.promptHeadings[2]}\n\n${p.music}`,
-    `${t.promptHeadings[3]}\n\n${p.motion}`,
-  ].join("\n\n");
-
-  return (
-    <details className="group rounded-xl border border-ink/25 bg-white">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-3 font-bold focus-visible:outline-2 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
-        {t.openPrompt}
-        <ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" />
-      </summary>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-ink/10 p-3 sm:px-5">
-        <p className="text-xs text-ink/60">{t.promptNote}</p>
-        <CopyPromptButton lang={lang} label={t.finalTitle} text={fullText} />
-      </div>
-      <div className="max-h-[60vh] space-y-5 overflow-y-auto border-t border-ink/10 p-4 sm:p-5">
-        <p className={paragraphs}>{p.brief}</p>
-        <section>
-          <h4 className="mb-2 text-base font-black">{t.promptHeadings[0]}</h4>
-          <p className={paragraphs}>{p.art}</p>
-        </section>
-        <section>
-          <h4 className="mb-2 text-base font-black">{t.promptHeadings[1]}</h4>
-          <ol className="divide-y divide-ink/10">
-            {shotPrompts.map(shot => (
-              <li key={shot.start} className="py-3">
-                <p className="text-sm font-bold">{shot.title}</p>
-                <p className="my-1 break-all text-[11px] text-ink/65">{shot.reference}</p>
-                <p className={paragraphs}>{shot.action}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
-        <section>
-          <h4 className="mb-2 text-base font-black">{t.promptHeadings[2]}</h4>
-          <p className={paragraphs}>{p.music}</p>
-        </section>
-        <section>
-          <h4 className="mb-2 text-base font-black">{t.promptHeadings[3]}</h4>
-          <p className={paragraphs}>{p.motion}</p>
-        </section>
-      </div>
-    </details>
-  );
-}
-
 export function AIGCDogProjectDetail({ lang }: { lang: Language }) {
   const t = copy[lang];
   const filmUrl = media + encodeURIComponent(filmFile);
@@ -316,23 +241,37 @@ export function AIGCDogProjectDetail({ lang }: { lang: Language }) {
     <main className="mx-auto max-w-6xl space-y-14 px-5 pb-20 pt-24 md:space-y-17 md:px-6 md:pt-28">
       <section aria-labelledby="aigc-detail-title">
         <header className="mb-5">
-          <p className="mb-2 text-xs font-black uppercase tracking-wider text-terracotta">{t.format}</p>
           <h1 id="aigc-detail-title" className="max-w-5xl font-serif text-[clamp(2.85rem,6vw,5.4rem)] font-black leading-tight font-elegant">{t.title}</h1>
-          <p className="mt-2 text-sm font-medium text-ink/70 sm:text-base">{t.subtitle}</p>
+          <p className="mt-2 text-sm font-medium text-ink/75 sm:text-base">{t.subtitle}</p>
+          <p className="mt-3 font-serif text-xl font-black text-rose-900 sm:text-2xl">{t.format}</p>
         </header>
-        <figure>
-          <video className="aspect-video w-full rounded-2xl border-2 border-ink bg-[#22221F] shadow-[5px_5px_0_rgba(45,45,45,1)]" aria-label={t.filmTitle} src={filmUrl} controls playsInline preload="metadata">
-            <a href={filmUrl}>{t.openFilm}</a>
-          </video>
-          <figcaption className="mt-3 text-xs font-bold text-ink/65">{t.filmTitle} · 00:45</figcaption>
-        </figure>
+        <video className="aspect-video w-full rounded-2xl border-2 border-ink bg-[#22221F] shadow-[5px_5px_0_rgba(45,45,45,1)]" aria-label={t.filmTitle} src={filmUrl} poster={media + "cover.jpg"} controls playsInline preload="metadata">
+          <a href={filmUrl}>{t.openFilm}</a>
+        </video>
+      </section>
+
+      <section aria-labelledby="dog-workflow-title">
+        <h2 id="dog-workflow-title" className={`${sectionTitleClass} mb-3`}>{t.workflowTitle}</h2>
+        <p className="mb-4 text-sm font-medium leading-relaxed text-ink/75 md:text-base">{t.workflowFocus}</p>
+        <ol className="mb-7 grid gap-4 rounded-xl border border-ink/30 bg-[#DDE8DC] p-4 sm:grid-cols-2 lg:grid-cols-4">
+          {t.workflow.map(([title, model, description], index) => (
+            <li key={title} className="min-w-0 border-ink/20 lg:border-l lg:pl-3 lg:first:border-l-0 lg:first:pl-0">
+              <h3 className="flex items-center gap-2 font-serif text-lg font-black">
+                {title}
+                {index < t.workflow.length - 1 && <ArrowRight aria-hidden="true" className="ml-auto mr-1 hidden size-4 shrink-0 text-ink/55 lg:block" />}
+              </h3>
+              <p className="mt-1 text-xs font-bold text-ink/65">{model}</p>
+              <p className="mt-2 text-sm leading-relaxed text-ink/80">{description}</p>
+            </li>
+          ))}
+        </ol>
       </section>
 
       <section aria-labelledby="dog-direction-title">
         <h2 id="dog-direction-title" className={`${sectionTitleClass} mb-5`}>{t.directionTitle}</h2>
         <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
-          {t.direction.map(([title, description], index) => (
-            <div key={index} className="border-t border-ink/20 pt-3">
+          {t.direction.map(([title, description]) => (
+            <div key={title} className="border-t border-ink/20 pt-3">
               <dt className="font-bold">{title}</dt>
               <dd className="mt-1 text-sm leading-relaxed text-ink/75">{description}</dd>
             </div>
@@ -340,21 +279,8 @@ export function AIGCDogProjectDetail({ lang }: { lang: Language }) {
         </dl>
       </section>
 
-      <section aria-labelledby="dog-workflow-title">
-        <h2 id="dog-workflow-title" className={`${sectionTitleClass} mb-5`}>{t.workflowTitle}</h2>
-        <ol className="mb-7 grid gap-3 rounded-xl border border-ink/30 bg-[#DDE8DC] p-4 sm:grid-cols-3">
-          {t.workflow.map(([model, description], index) => (
-            <li key={model} className="min-w-0 sm:border-l sm:border-ink/20 sm:pl-3 sm:first:border-l-0 sm:first:pl-0">
-              <h3 className="flex items-center gap-2 font-serif text-xl font-black">
-                {model}
-                {index < t.workflow.length - 1 && <ArrowRight aria-hidden="true" className="ml-auto mr-1 hidden h-4 w-4 text-ink/55 sm:block" />}
-              </h3>
-              <p className="mt-1 text-sm leading-relaxed text-ink/75">{description}</p>
-            </li>
-          ))}
-        </ol>
-
-        <h3 className="font-serif text-2xl font-black">{t.assetTitle}</h3>
+      <section aria-labelledby="dog-assets-title">
+        <h2 id="dog-assets-title" className={sectionTitleClass}>{t.assetTitle}</h2>
         <p className="mb-3 mt-2 text-sm leading-relaxed text-ink/75">{t.ownership}</p>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {assets.map((file, index) => (
@@ -368,39 +294,35 @@ export function AIGCDogProjectDetail({ lang }: { lang: Language }) {
         </div>
       </section>
 
-      <ImageGenerationStrategy lang={lang} />
-
-      <Storyboard lang={lang} />
-
-      <section aria-labelledby="dog-video-prompt-title">
-        <div className="grid gap-4 border-y border-ink/15 py-5 sm:grid-cols-2 sm:items-center">
-          <div>
-            <h3 className="mb-3 font-serif text-2xl font-black">{t.pilotTitle}</h3>
-            <dl className="space-y-2">
-              {t.pilot.map(([label, description], index) => (
-                <div key={index} className="grid grid-cols-[4.7rem_1fr] gap-2 text-sm">
-                  <dt className="font-bold">{label}</dt>
-                  <dd className="leading-relaxed text-ink/75">{description}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-          <video className="aspect-video w-full rounded-lg border border-ink bg-ink" src={media + "halloween-pilot.mp4"} aria-label={t.pilotVideo} controls playsInline preload="metadata" />
-        </div>
-
-        <div className="mt-6">
-          <h2 id="dog-video-prompt-title" className="mb-3 font-serif text-2xl font-black">{t.finalTitle}</h2>
-          <FullPrompt lang={lang} />
+      <section aria-labelledby="dog-generation-title">
+        <h2 id="dog-generation-title" className={`${sectionTitleClass} mb-5`}>{t.generationTitle}</h2>
+        <div className="rounded-2xl border border-ink/20 bg-[#F9F6EE] p-4 md:p-6">
+          <ImageGenerationStrategy lang={lang} />
+          <ArrowDown aria-hidden="true" className="mx-auto my-4 size-5 text-[#9A6A43]" />
+          <Storyboard lang={lang} />
+          <ArrowDown aria-hidden="true" className="mx-auto my-4 size-5 text-[#9A6A43]" />
+          <section aria-labelledby="dog-video-stage-title">
+            <h3 id="dog-video-stage-title" className="mb-2 font-serif text-xl font-black md:text-2xl">{t.videoStageTitle}</h3>
+            <p className="mb-4 text-sm leading-relaxed text-ink/75">{t.videoTransition}</p>
+            <div className="rounded-2xl border border-amber-900/20 bg-[#FFF7EC] p-4 md:p-6">
+              <h4 id="dog-pilot-title" className="mb-4 font-serif text-lg font-black leading-snug md:mb-5 md:text-xl">{t.pilotTitle}</h4>
+              <div className="grid items-start gap-4 md:grid-cols-2 md:gap-6">
+                <video className="aspect-video w-full rounded-lg border border-ink bg-ink" src={media + "halloween-pilot.mp4"} aria-label={t.pilotVideo} controls playsInline preload="metadata" />
+                <dl className="space-y-3 text-sm">
+                  {t.pilot.map(([label, description], index) => (
+                    <div key={label} className={`grid grid-cols-[4.7rem_1fr] gap-2 rounded-lg px-3 py-2 ${index === 2 ? "bg-rose-50" : "bg-white"}`}>
+                      <dt className={index === 2 ? "font-black text-rose-900" : "font-bold"}>{label}</dt>
+                      <dd className={index === 2 ? "font-black leading-relaxed text-rose-900" : "leading-relaxed text-ink/75"}>{description}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            </div>
+          </section>
         </div>
       </section>
 
-      <section className="font-sans" aria-labelledby="dog-summary-title">
-        <WorkflowSectionLabel id="dog-summary-title" spacing="my-4">{t.summaryTitle}</WorkflowSectionLabel>
-        <WorkflowRows ring="#9A6A43" fill="#FFF1DC" ink="#734725" rows={t.summary.map(([title, desc], index) => ({
-          n: numberLabel(index), title, desc, tags: [],
-        }))} />
-        <WorkflowReflection title={t.reflectionTitle} text={t.reflection} ring="#9A6A43" fill="#FFF1DC" />
-      </section>
+      <ShotAcceptanceReview lang={lang} />
     </main>
   );
 }
