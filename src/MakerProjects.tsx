@@ -87,7 +87,7 @@ const projects: Project[] = [
 export default function MakerProjects({ lang, onSelect }: { lang: Language; onSelect: (id: MakerProjectId) => void }) {
   const zh = lang === "zh";
   return (
-    <section id="maker" aria-labelledby="maker-title" className="scroll-mt-24 px-6 py-20">
+    <section id="maker" aria-labelledby="maker-title" className="scroll-mt-24 bg-ink/5 px-6 py-20">
       <div className="mx-auto max-w-6xl">
         <div className="mb-10 flex items-center gap-4">
           <h2 id="maker-title" tabIndex={-1} className="font-serif text-3xl font-black tracking-tighter font-elegant md:text-5xl">

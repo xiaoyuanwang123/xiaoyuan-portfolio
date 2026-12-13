@@ -1440,7 +1440,7 @@ export default function App() {
 
       <MakerProjects lang={lang} onSelect={setSelectedProject} />
 
-      <section id="other-projects" className="scroll-mt-24 bg-ink/5 px-6 py-20">
+      <section id="other-projects" className="scroll-mt-24 px-6 py-20">
         <div className="max-w-6xl mx-auto">
           <div className="flex items-center gap-4 mb-12">
             <h2 className="text-3xl md:text-5xl font-serif font-black uppercase tracking-tighter font-elegant">{lang === "zh" ? "其他项目" : "Other Projects"}</h2>

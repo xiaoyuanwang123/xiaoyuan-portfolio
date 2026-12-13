@@ -8,7 +8,7 @@ const WEEKEND_URL = "https://wxy-weekend-guide-meituan2026.netlify.app";
 
 export const vibeText = {
   zh: {
-    intro: "为朋友规划行程、为棋盘给出建议、为大学生促成出发、为自己练习面试：先找准“谁在做什么判断”，再决定界面怎么帮他。",
+    intro: "把日常遇到的问题，做成可以直接使用的小工具。",
     iterKicker: "迭代组合 · V1 → V2",
     iterTitle: "同一个问卷原型的两次迭代",
     iterSub: "从为一个人规划，到为一群人促成出发",
@@ -26,7 +26,7 @@ export const vibeText = {
     view: "查看详情",
   },
   en: {
-    intro: "Planning a trip for a friend, advising a board-game player, getting students out the door, drilling myself for interviews: first find who is making which decision, then decide how the interface should help.",
+    intro: "I turn everyday problems into small tools you can use right away.",
     iterKicker: "Iteration · V1 → V2",
     iterTitle: "One questionnaire prototype, two iterations",
     iterSub: "From planning for one person to getting a group out the door",
