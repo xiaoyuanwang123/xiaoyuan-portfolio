@@ -9,10 +9,21 @@ import { motion, AnimatePresence } from "motion/react";
 import {
   Sparkles, Heart, Brain, Car, User, Languages, ArrowLeft, ArrowRight,
   BookOpen, Target, Lightbulb, Plus, Flower2, Zap, Download,
-  ExternalLink, Play, GitBranch
+  ExternalLink, Play, GitBranch, Menu, X
 } from "lucide-react";
 
 type Language = "zh" | "en";
+
+const homeNavigation = [
+  { id: "education", zh: "教育背景", en: "Education" },
+  { id: "roadmap", zh: "项目时间轴", en: "Roadmap" },
+  { id: "projects", zh: "项目经历", en: "Projects" },
+  { id: "aigc-dogs", zh: "AIGC 动画短片", en: "AIGC Short" },
+  { id: "vibe-coding", zh: "Vibe Coding", en: "Vibe Coding" },
+  { id: "maker", zh: "创客作品", en: "Maker Works" },
+  { id: "other-projects", zh: "其他项目", en: "Other Projects" },
+  { id: "contact", zh: "联系我", en: "Contact" },
+];
 
 const translations = {
   zh: {
@@ -1164,6 +1175,7 @@ function ModalVibe2({ lang }: { lang: Language }) {
 
 export default function App() {
   const [lang, setLang] = useState<Language>("zh");
+  const [menuOpen, setMenuOpen] = useState(false);
   const [selectedProject, setSelectedProject] = useState<number | MakerProjectId | null>(null);
   const [showVibe1, setShowVibe1] = useState(false);
   const [showVibe2, setShowVibe2] = useState(false);
@@ -1171,7 +1183,15 @@ export default function App() {
   const [showNinja, setShowNinja] = useState(false);
   const [showAigcDogs, setShowAigcDogs] = useState(false);
   const aigcOpener = useRef<HTMLButtonElement | null>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
   const t = translations[lang];
+  const navigationLinks = homeNavigation.map(({ id, ...label }) => (
+    <li key={id}>
+      <a href={`#${id}`} onClick={() => setMenuOpen(false)} className="block whitespace-nowrap rounded px-2 py-2 text-sm font-bold text-ink/80 hover:bg-ink/5 hover:text-terracotta focus-visible:outline-2 focus-visible:outline-terracotta lg:px-1.5 xl:px-2">
+        {label[lang]}
+      </a>
+    </li>
+  ));
 
   const makerProjectId = typeof selectedProject === "number" ? null : selectedProject;
   const makerDetailOpen = makerProjectId !== null;
@@ -1240,24 +1260,32 @@ export default function App() {
       <div className="texture-overlay" />
 
       <div inert={showAigcDogs || undefined}>
-      <nav className="fixed top-0 left-0 right-0 z-50 px-6 py-4">
-        <div className="max-w-6xl mx-auto flex items-center justify-between bg-paper/80 backdrop-blur-sm border-b border-ink/10 pb-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-ink text-paper flex items-center justify-center font-serif font-bold text-xl rotate-3">W</div>
-            <span className="font-serif font-bold text-xl md:text-2xl tracking-tight font-zh-display">{t.name}</span>
+      <nav aria-label={lang === "zh" ? "首页导航" : "Main navigation"} className="fixed top-0 left-0 right-0 z-50 px-4 py-3 sm:px-6 sm:py-4" onKeyDown={event => {
+        if (event.key === "Escape" && menuOpen) {
+          setMenuOpen(false);
+          menuButton.current?.focus();
+        }
+      }}>
+        <div className="mx-auto max-w-6xl border-b border-ink/10 bg-paper/95 backdrop-blur-sm">
+          <div className="flex items-center justify-between gap-2 pb-3 sm:gap-3">
+            <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+              <div className="w-10 h-10 bg-ink text-paper flex items-center justify-center font-serif font-bold text-xl rotate-3">W</div>
+              <span className="font-serif text-base font-bold tracking-tight font-zh-display sm:text-xl xl:text-2xl">{t.name}</span>
+            </div>
+            <ul className="hidden items-center justify-center lg:flex xl:gap-1">{navigationLinks}</ul>
+            <div className="flex shrink-0 items-center gap-2">
+              <button type="button" ref={menuButton} aria-expanded={menuOpen} aria-controls="home-navigation-menu" aria-label={lang === "zh" ? "目录" : "Menu"} onClick={() => setMenuOpen(open => !open)} className="grid size-9 place-items-center rounded-full border border-ink/40 focus-visible:outline-2 focus-visible:outline-terracotta lg:hidden">
+                {menuOpen ? <X aria-hidden="true" className="size-4" /> : <Menu aria-hidden="true" className="size-4" />}
+              </button>
+              <button type="button" onClick={() => setLang(l => l === "zh" ? "en" : "zh")} className="flex items-center gap-1.5 rounded-full border border-ink px-2.5 py-2 text-xs font-medium transition-all hover:bg-ink hover:text-paper sm:gap-2 sm:px-3 md:text-sm">
+                <Languages aria-hidden="true" className="size-4" />
+                {lang === "zh" ? "English" : "中文"}
+              </button>
+            </div>
           </div>
-          <div className="flex items-center gap-3 md:gap-5">
-            <a href="#maker" className="rounded text-sm font-bold text-terracotta hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-terracotta">
-              {lang === "zh" ? "创客作品" : "Maker Works"}
-            </a>
-            <a href="#aigc-dogs" className="hidden rounded text-sm font-bold text-[#604A7B] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#604A7B] sm:inline">
-              {lang === "zh" ? "AIGC 动画短片" : "AIGC Animated Short"}
-            </a>
-            <button onClick={() => setLang(l => l === "zh" ? "en" : "zh")} className="flex items-center gap-2 px-4 py-2 rounded-full border border-ink hover:bg-ink hover:text-paper transition-all font-medium text-xs md:text-sm">
-              <Languages className="w-4 h-4" />
-              {lang === "zh" ? "English" : "中文"}
-            </button>
-          </div>
+          <ul id="home-navigation-menu" className={`${menuOpen ? "grid" : "hidden"} grid-cols-2 gap-x-3 border-t border-ink/10 px-1 py-2 lg:hidden`}>
+            {navigationLinks}
+          </ul>
         </div>
       </nav>
 
@@ -1305,7 +1333,7 @@ export default function App() {
             </motion.div>
           </div>
 
-          <div className="pt-16 border-t border-ink/5">
+          <div id="education" className="scroll-mt-24 border-t border-ink/5 pt-16">
             <div className="flex flex-col md:flex-row items-center gap-12">
               <div className="flex-shrink-0">
                 <h2 className="text-xl font-serif font-black text-ink/20 uppercase tracking-[0.3em] md:[writing-mode:vertical-rl]">{t.aboutTitle}</h2>
@@ -1351,7 +1379,7 @@ export default function App() {
         </div>
       </section>
 
-      <section id="projects" className="py-20 px-6 bg-ink/5">
+      <section id="projects" className="scroll-mt-24 bg-ink/5 px-6 py-20">
         <div className="max-w-6xl mx-auto">
           <div className="flex items-center gap-4 mb-12">
             <h2 className="text-3xl md:text-5xl font-serif font-black uppercase tracking-tighter font-elegant">{t.projectsTitle}</h2>
@@ -1380,8 +1408,9 @@ export default function App() {
         </div>
       </section>
 
-      {/* VIBE CODING */}
-      <section className="py-20 px-6">
+      <AIGCDogProjectCard lang={lang} onOpen={openAigc} />
+
+      <section id="vibe-coding" className="scroll-mt-24 px-6 py-20">
         <div className="max-w-6xl mx-auto">
           <div className="flex items-center gap-4 mb-12">
             <h2 className="text-3xl md:text-5xl font-serif font-black uppercase tracking-tighter">{t.vibeCodingTitle}</h2>
@@ -1409,11 +1438,9 @@ export default function App() {
         </div>
       </section>
 
-      <AIGCDogProjectCard lang={lang} onOpen={openAigc} />
-
       <MakerProjects lang={lang} onSelect={setSelectedProject} />
 
-      <section id="other-projects" className="py-20 px-6 bg-ink/5">
+      <section id="other-projects" className="scroll-mt-24 bg-ink/5 px-6 py-20">
         <div className="max-w-6xl mx-auto">
           <div className="flex items-center gap-4 mb-12">
             <h2 className="text-3xl md:text-5xl font-serif font-black uppercase tracking-tighter font-elegant">{lang === "zh" ? "其他项目" : "Other Projects"}</h2>
@@ -1459,7 +1486,7 @@ export default function App() {
         </div>
       </section>
 
-      <footer id="contact" className="bg-ink text-paper py-12 px-6 rounded-t-[2.5rem]">
+      <footer id="contact" className="scroll-mt-24 rounded-t-[2.5rem] bg-ink px-6 py-12 text-paper">
         <div className="max-w-6xl mx-auto grid md:grid-cols-[1fr_auto] gap-10 items-center">
           <div>
             <h2 className="text-3xl md:text-5xl font-serif font-black mb-4 leading-tight font-elegant">Let's <span className="text-terracotta">Connect</span></h2>

@@ -60,7 +60,7 @@ export default function Roadmap({ lang, onJump }: { lang: Language; onJump: (j: 
   const london = ITEMS.find(i => i.jump === "london")!, weekend = ITEMS.find(i => i.jump === "weekend")!;
 
   return (
-    <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }} className="mt-16">
+    <motion.div id="roadmap" initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }} className="mt-16 scroll-mt-24">
       <div className="flex items-end justify-between mb-6">
         <h3 className="text-xl font-serif font-black text-ink/80 uppercase tracking-[0.2em]">Roadmap</h3>
         <span className="text-[10px] text-ink/35 md:hidden">{s.scroll}</span>
