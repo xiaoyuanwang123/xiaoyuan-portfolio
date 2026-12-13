@@ -1257,7 +1257,7 @@ export default function App() {
       <div className="texture-overlay" />
 
       <div inert={showAigcDogs || undefined}>
-      <nav aria-label={lang === "zh" ? "首页导航" : "Main navigation"} className="fixed top-0 left-0 right-0 z-50 px-4 py-3 sm:px-6 sm:py-4" onKeyDown={event => {
+      <nav aria-label={lang === "zh" ? "首页导航" : "Main navigation"} className="px-4 py-3 sm:px-6 sm:py-4" onKeyDown={event => {
         if (event.key === "Escape" && menuOpen) {
           setMenuOpen(false);
           menuButton.current?.focus();
@@ -1286,7 +1286,7 @@ export default function App() {
         </div>
       </nav>
 
-      <section className="pt-32 pb-16 px-6">
+      <section className="px-6 pb-16 pt-8 sm:pt-10">
         <div className="max-w-6xl mx-auto space-y-20">
           <div className="grid md:grid-cols-2 gap-0 min-h-[420px] rounded-3xl overflow-hidden border-2 border-ink shadow-[6px_6px_0px_0px_rgba(45,45,45,1)]">
             <motion.div
