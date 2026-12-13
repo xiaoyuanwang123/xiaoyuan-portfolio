@@ -15,14 +15,11 @@ import {
 type Language = "zh" | "en";
 
 const homeNavigation = [
-  { id: "education", zh: "教育背景", en: "Education" },
-  { id: "roadmap", zh: "项目时间轴", en: "Roadmap" },
-  { id: "projects", zh: "项目经历", en: "Projects" },
+  { id: "projects", zh: "回声之外", en: "Navigating the Noise" },
   { id: "aigc-dogs", zh: "AIGC 动画短片", en: "AIGC Short" },
   { id: "vibe-coding", zh: "Vibe Coding", en: "Vibe Coding" },
   { id: "maker", zh: "创客作品", en: "Maker Works" },
   { id: "other-projects", zh: "其他项目", en: "Other Projects" },
-  { id: "contact", zh: "联系我", en: "Contact" },
 ];
 
 const translations = {
@@ -1272,7 +1269,7 @@ export default function App() {
               <div className="w-10 h-10 bg-ink text-paper flex items-center justify-center font-serif font-bold text-xl rotate-3">W</div>
               <span className="font-serif text-base font-bold tracking-tight font-zh-display sm:text-xl xl:text-2xl">{t.name}</span>
             </div>
-            <ul className="hidden items-center justify-center lg:flex xl:gap-1">{navigationLinks}</ul>
+            <ul className="ml-auto hidden items-center justify-end lg:flex xl:gap-1">{navigationLinks}</ul>
             <div className="flex shrink-0 items-center gap-2">
               <button type="button" ref={menuButton} aria-expanded={menuOpen} aria-controls="home-navigation-menu" aria-label={lang === "zh" ? "目录" : "Menu"} onClick={() => setMenuOpen(open => !open)} className="grid size-9 place-items-center rounded-full border border-ink/40 focus-visible:outline-2 focus-visible:outline-terracotta lg:hidden">
                 {menuOpen ? <X aria-hidden="true" className="size-4" /> : <Menu aria-hidden="true" className="size-4" />}
@@ -1283,7 +1280,7 @@ export default function App() {
               </button>
             </div>
           </div>
-          <ul id="home-navigation-menu" className={`${menuOpen ? "grid" : "hidden"} grid-cols-2 gap-x-3 border-t border-ink/10 px-1 py-2 lg:hidden`}>
+          <ul id="home-navigation-menu" className={`${menuOpen ? "grid" : "hidden"} ml-auto w-full max-w-xs grid-cols-2 gap-x-3 border-t border-ink/10 px-1 py-2 lg:hidden`}>
             {navigationLinks}
           </ul>
         </div>
